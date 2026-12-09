@@ -141,6 +141,7 @@ LOCAL_APPS = [
     "bubble.favorites.apps.FavoritesConfig",
     "bubble.books.apps.BooksConfig",
     "bubble.collections.apps.CollectionsConfig",
+    "bubble.ledger.apps.LedgerConfig",
     "bubble.comments.apps.CommentsConfig",
     "bubble.notifications.apps.NotificationsConfig",
     "bubble.federation.apps.FederationConfig",
@@ -464,6 +465,21 @@ if oidc_server_url := env("OIDC_SERVER_URL", default=""):
         ],
     }
 
+# Glashaus (the house's shared THC ledger)
+# ------------------------------------------------------------------------------
+# When GLASHAUS_URL is set, every ledger transaction is forwarded to Glashaus, signed with
+# bubble's service key (register its public key on Glashaus' Kassa-Team page with the
+# scopes "booking_payment reversal").
+GLASHAUS_URL = env("GLASHAUS_URL", default="")
+GLASHAUS_SERVICE = env("GLASHAUS_SERVICE", default="bubble")
+GLASHAUS_KEY_ID = env("GLASHAUS_KEY_ID", default="")
+GLASHAUS_PRIVATE_KEY = env("GLASHAUS_PRIVATE_KEY", default="")
+# allauth provider whose SocialAccount.uid is the Authentik subject, and Glashaus' name for it.
+GLASHAUS_SOCIAL_PROVIDER = env(
+    "GLASHAUS_SOCIAL_PROVIDER", default=env("OIDC_PROVIDER_ID", default="oidc")
+)
+GLASHAUS_IDENTITY_PROVIDER = env("GLASHAUS_IDENTITY_PROVIDER", default="authentik")
+
 # django-rest-framework
 # -------------------------------------------------------------------------------
 # django-rest-framework - https://www.django-rest-framework.org/api-guide/settings/
@@ -577,9 +593,19 @@ CONSTANCE_CONFIG = {
         env("FEDERATION_DEFAULT_ITEM_VISIBILITY", default="local_only"),
         "Default federation visibility for new items: 'public_federated' or 'local_only'.",
     ),
+    "VOLUNTARY_PAYMENT_MAX": (
+        env.int("VOLUNTARY_PAYMENT_MAX", default=100),
+        "Upper end of the slider offered after a free booking completes, in "
+        "whole units of DEFAULT_CURRENCY. Only bounds the suggestion UI - "
+        "larger amounts can still be typed.",
+    ),
 }
 
-CONSTANCE_CONFIG_PUBLIC = ["REQUIRE_LOGIN", "DEFAULT_ITEM_VISIBILITY"]
+CONSTANCE_CONFIG_PUBLIC = [
+    "REQUIRE_LOGIN",
+    "DEFAULT_ITEM_VISIBILITY",
+    "VOLUNTARY_PAYMENT_MAX",
+]
 
 ISBN_LOOKUP_BASE_URL = env("ISBN_LOOKUP_BASE_URL", default="http://isbn-search:8000")
 
