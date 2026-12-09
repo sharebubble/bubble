@@ -86,12 +86,12 @@ class PublicBookingViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         """Return only confirmed bookings."""
-        # ``item_details`` serializes ``first_image``; prefetching the images
-        # avoids one query per booking (N+1).
+        # ``item_details`` serializes ``first_image``, and the payment fields
+        # walk each booking's transactions; prefetch both to avoid N+1 queries.
         return (
             Booking.objects.filter(status=BookingStatus.CONFIRMED)
             .select_related("item", "user", "accepted_by")
-            .prefetch_related("item__images")
+            .prefetch_related("item__images", "ledger_transactions__postings")
         )
 
 
@@ -109,7 +109,7 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
         return (
             Booking.objects.get_for_user(self.request.user)
             .select_related("item", "user", "accepted_by")
-            .prefetch_related("item__images")
+            .prefetch_related("item__images", "ledger_transactions__postings")
             .annotate(
                 unread_messages_count=Count(
                     "messages",
