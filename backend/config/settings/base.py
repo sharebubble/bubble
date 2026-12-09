@@ -465,6 +465,21 @@ if oidc_server_url := env("OIDC_SERVER_URL", default=""):
         ],
     }
 
+# Glashaus (the house's shared THC ledger)
+# ------------------------------------------------------------------------------
+# When GLASHAUS_URL is set, every ledger transaction is forwarded to Glashaus, signed with
+# bubble's service key (register its public key on Glashaus' Kassa-Team page with the
+# scopes "booking_payment reversal").
+GLASHAUS_URL = env("GLASHAUS_URL", default="")
+GLASHAUS_SERVICE = env("GLASHAUS_SERVICE", default="bubble")
+GLASHAUS_KEY_ID = env("GLASHAUS_KEY_ID", default="")
+GLASHAUS_PRIVATE_KEY = env("GLASHAUS_PRIVATE_KEY", default="")
+# allauth provider whose SocialAccount.uid is the Authentik subject, and Glashaus' name for it.
+GLASHAUS_SOCIAL_PROVIDER = env(
+    "GLASHAUS_SOCIAL_PROVIDER", default=env("OIDC_PROVIDER_ID", default="oidc")
+)
+GLASHAUS_IDENTITY_PROVIDER = env("GLASHAUS_IDENTITY_PROVIDER", default="authentik")
+
 # django-rest-framework
 # -------------------------------------------------------------------------------
 # django-rest-framework - https://www.django-rest-framework.org/api-guide/settings/

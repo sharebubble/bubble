@@ -200,3 +200,35 @@ class Posting(models.Model):
 
     def __str__(self):
         return f"{self.amount} on {self.account_id}"
+
+
+class GlashausSyncStatus(models.TextChoices):
+    PENDING = "pending", _("Pending")
+    SYNCED = "synced", _("Synced")
+    # A participant has no Authentik login yet; retried by ``glashaus_sync``.
+    SKIPPED = "skipped", _("Skipped")
+    FAILED = "failed", _("Failed")
+
+
+class GlashausSync(models.Model):
+    """Whether a ledger transaction has reached Glashaus.
+
+    Kept apart from :class:`Transaction`, which is never edited.
+    """
+
+    transaction = models.OneToOneField(
+        Transaction, on_delete=models.PROTECT, related_name="glashaus_sync"
+    )
+    status = models.CharField(
+        max_length=10,
+        choices=GlashausSyncStatus.choices,
+        default=GlashausSyncStatus.PENDING,
+    )
+    # Glashaus' transaction id(s), comma separated.
+    glashaus_ids = models.CharField(max_length=400, blank=True)
+    error = models.TextField(blank=True)
+    attempts = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.transaction_id}: {self.status}"

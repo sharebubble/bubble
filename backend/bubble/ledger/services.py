@@ -120,7 +120,20 @@ def record_transaction(  # noqa: PLR0913 — keyword-only fields of one ledger w
             for account, amount in entries
         ]
     )
+    _forward_to_glashaus(ledger_transaction)
     return ledger_transaction
+
+
+def _forward_to_glashaus(ledger_transaction: Transaction) -> None:
+    """Queue the transaction for Glashaus once it is committed (if configured)."""
+    from bubble.ledger import glashaus  # noqa: PLC0415 - optional integration
+
+    if not glashaus.enabled():
+        return
+    from bubble.ledger.tasks import push_to_glashaus  # noqa: PLC0415
+
+    transaction_id = ledger_transaction.pk
+    db_transaction.on_commit(lambda: push_to_glashaus(transaction_id))
 
 
 def booking_payment_key(booking: Booking, sequence: int) -> str:

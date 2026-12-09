@@ -96,6 +96,16 @@ Payments are held in a double-entry ledger (`bubble.ledger`):
 - Balances are **derived** by summing postings, never stored in a mutable column, so a balance cannot drift out of step with the history behind it.
 - Writes carry an idempotency key, so a retried request records once.
 
+## Forwarding to Glashaus
+
+In the Treibhaus Donaufeld setup, payments also settle in [Glashaus](https://github.com/treibhausdonaufeld/glashaus), the house's shared, signed ledger in Treibhauscoin (1 THC = 1 €). When `GLASHAUS_URL` is set, every ledger transaction is queued (Huey) after it commits and sent there, signed with bubble's own Ed25519 key; a correction is sent as a reversal plus the new payment. Members are matched by their Authentik subject (`SocialAccount.uid` of the OIDC provider); a member who never logged in through Authentik is skipped until they do.
+
+1. Create a key pair (see Glashaus' `docs/INTEGRATION.md`) and let the Kassa-Team register the public key in Glashaus with the scopes `booking_payment reversal`.
+2. Set `GLASHAUS_URL`, `GLASHAUS_KEY_ID` and `GLASHAUS_PRIVATE_KEY` (base64 raw private key). `GLASHAUS_SOCIAL_PROVIDER` defaults to `OIDC_PROVIDER_ID`.
+3. Push the existing history and anything skipped or failed: `just manage glashaus_sync`.
+
+The state of each transaction is kept in `GlashausSync` (Django admin), apart from the append-only ledger rows.
+
 ## Configuration
 
 | Setting                 | Default | Meaning                                                        |
