@@ -288,6 +288,48 @@ const translations = {
     // Time
     'time.hour': 'hour',
     'time.hours': 'hours',
+    'time.day': 'day',
+    'time.days': 'days',
+
+    // Booking rules (minimum duration, booking limit)
+    'bookingRules.title': 'Booking rules',
+    'bookingRules.description':
+      'Optional rules for bookings of this item. They apply to everyone, including you and co-owners.',
+    'bookingRules.unit': 'Unit',
+    'bookingRules.minDuration': 'Minimum booking duration',
+    'bookingRules.minDurationHint':
+      'E.g. 1 day for a guest room. A booking until 23:59 counts as a full day.',
+    'bookingRules.quota': 'Booking limit per person',
+    'bookingRules.quotaHint':
+      'How long one person may book this item per period when booking in advance. Leave empty for no limit.',
+    'bookingRules.quotaOpenEndConflict':
+      'Not available while open-ended rentals are allowed: every booking needs an end date to be counted.',
+    'bookingRules.period': 'Per',
+    'bookingRules.period.year': 'Year',
+    'bookingRules.period.month': 'Month',
+    'bookingRules.shortNotice': 'Short-notice bookings are free',
+    'bookingRules.shortNoticeHint':
+      "Bookings made at most this long before they start don't count toward the limit (e.g. 2 days). Leave empty to count every booking.",
+    'bookingRules.openEndDisabled': 'Not available while the item has a booking limit.',
+    'bookingRules.hint.minDuration': 'Bookings must last at least {{duration}}.',
+    'bookingRules.hint.endRequired': 'This item has a booking limit, so an end date is required.',
+    'bookingRules.hint.shortNotice':
+      "Short-notice booking: it doesn't count toward your limit of {{limit}}.",
+    'bookingRules.hint.remaining': 'You have {{remaining}} of {{limit}} left in {{period}}.',
+    'bookingRules.hint.overLimitTip':
+      'You can still book this item at short notice, or ask someone else to book it for you.',
+    'bookingRules.hint.shortNoticeRule':
+      "Bookings made at most {{duration}} before they start don't count.",
+    'bookingRules.hint.splitYear':
+      'This booking crosses into the new year and will be split into one booking per year.',
+    'bookingRules.hint.splitMonth':
+      'This booking crosses into a new month and will be split into one booking per month.',
+    'booking.bookedFor': 'Booked for (optional)',
+    'booking.bookedForHint': 'Booking on behalf of someone else? Let the owner know who will come.',
+    'booking.bookedForPlaceholder': 'e.g. my sister Anna',
+    'booking.bookedForLabel': 'Booked for',
+    'booking.splitPart':
+      'Part of a booking that was split because it crosses into a new booking-limit period.',
     'time.perHour': '/h',
     'time.perDay': '/d',
     'time.perWeek': '/w',
@@ -1088,6 +1130,49 @@ const translations = {
     // Time
     'time.hour': 'Stunde',
     'time.hours': 'Stunden',
+    'time.day': 'Tag',
+    'time.days': 'Tage',
+
+    // Buchungsregeln (Mindestdauer, Buchungslimit)
+    'bookingRules.title': 'Buchungsregeln',
+    'bookingRules.description':
+      'Optionale Regeln für Buchungen dieses Artikels. Sie gelten für alle, auch für dich und Miteigentümer.',
+    'bookingRules.unit': 'Einheit',
+    'bookingRules.minDuration': 'Mindestbuchungsdauer',
+    'bookingRules.minDurationHint':
+      'Z. B. 1 Tag für ein Gästezimmer. Eine Buchung bis 23:59 zählt als ganzer Tag.',
+    'bookingRules.quota': 'Buchungslimit pro Person',
+    'bookingRules.quotaHint':
+      'Wie lange eine Person diesen Artikel pro Zeitraum im Voraus buchen darf. Leer lassen für kein Limit.',
+    'bookingRules.quotaOpenEndConflict':
+      'Nicht verfügbar, solange offene Mieten erlaubt sind: Jede Buchung braucht ein Enddatum, damit sie gezählt werden kann.',
+    'bookingRules.period': 'Pro',
+    'bookingRules.period.year': 'Jahr',
+    'bookingRules.period.month': 'Monat',
+    'bookingRules.shortNotice': 'Kurzfristige Buchungen sind frei',
+    'bookingRules.shortNoticeHint':
+      'Buchungen, die höchstens so lange vor Beginn gemacht werden, zählen nicht zum Limit (z. B. 2 Tage). Leer lassen, um jede Buchung zu zählen.',
+    'bookingRules.openEndDisabled': 'Nicht verfügbar, solange der Artikel ein Buchungslimit hat.',
+    'bookingRules.hint.minDuration': 'Buchungen müssen mindestens {{duration}} dauern.',
+    'bookingRules.hint.endRequired':
+      'Dieser Artikel hat ein Buchungslimit, daher ist ein Enddatum nötig.',
+    'bookingRules.hint.shortNotice':
+      'Kurzfristige Buchung: Sie zählt nicht zu deinem Limit von {{limit}}.',
+    'bookingRules.hint.remaining': 'Du hast in {{period}} noch {{remaining}} von {{limit}} übrig.',
+    'bookingRules.hint.overLimitTip':
+      'Du kannst den Artikel trotzdem kurzfristig buchen oder jemand anderen bitten, ihn für dich zu buchen.',
+    'bookingRules.hint.shortNoticeRule':
+      'Buchungen, die höchstens {{duration}} vor Beginn gemacht werden, zählen nicht.',
+    'bookingRules.hint.splitYear':
+      'Diese Buchung reicht ins neue Jahr und wird in eine Buchung pro Jahr aufgeteilt.',
+    'bookingRules.hint.splitMonth':
+      'Diese Buchung reicht in einen neuen Monat und wird in eine Buchung pro Monat aufgeteilt.',
+    'booking.bookedFor': 'Gebucht für (optional)',
+    'booking.bookedForHint': 'Buchst du für jemand anderen? Sag dem Eigentümer, wer kommt.',
+    'booking.bookedForPlaceholder': 'z. B. meine Schwester Anna',
+    'booking.bookedForLabel': 'Gebucht für',
+    'booking.splitPart':
+      'Teil einer Buchung, die aufgeteilt wurde, weil sie in einen neuen Limit-Zeitraum reicht.',
     'time.perHour': '/h',
     'time.perDay': '/d',
     'time.perWeek': '/w',

@@ -6,7 +6,7 @@ from bubble.bookings.limits import BookingRuleError, plan_booking
 from bubble.bookings.models import Booking, BookingStatus, Message
 from bubble.bookings.quick_rent import QuickRentResult, is_open_ended_running
 from bubble.items.api.serializers import ItemMinimalSerializer
-from bubble.items.models import Item, SalesType
+from bubble.items.models import BookingQuotaPeriod, Item, SalesType
 from bubble.users.api.serializers import UserSerializer
 
 
@@ -475,7 +475,7 @@ class BookingQuotaSerializer(serializers.Serializer):
     min_booking_hours = serializers.IntegerField(allow_null=True)
     limit_hours = serializers.IntegerField(allow_null=True)
     period = serializers.ChoiceField(
-        choices=["year", "month"], allow_null=True, required=False
+        choices=BookingQuotaPeriod.choices, allow_null=True
     )
     period_start = serializers.DateTimeField(allow_null=True)
     period_end = serializers.DateTimeField(allow_null=True)

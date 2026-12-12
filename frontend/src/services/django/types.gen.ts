@@ -132,6 +132,25 @@ export type Book = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -270,6 +289,25 @@ export type BookList = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -350,6 +388,20 @@ export type Booking = {
      */
     counter_offer?: string | null;
     accepted_by?: string | null;
+    /**
+     * Optional note on who will actually use the item, e.g. when booking on behalf of someone else.
+     */
+    booked_for?: string;
+    /**
+     * Counts toward booking limit
+     *
+     * False when the booking was made at short notice and is therefore exempt from the item's booking limit.
+     */
+    readonly counts_toward_quota: boolean;
+    /**
+     * Set on the later parts of a booking that was split because it crossed into a new booking-limit period.
+     */
+    readonly split_from: string | null;
     readonly created_at: string;
     readonly updated_at: string;
     /**
@@ -377,10 +429,47 @@ export type BookingList = {
      */
     time_to?: string | null;
     /**
+     * Optional note on who will actually use the item, e.g. when booking on behalf of someone else.
+     */
+    booked_for?: string;
+    /**
+     * Set on the later parts of a booking that was split because it crossed into a new booking-limit period.
+     */
+    split_from?: string | null;
+    /**
      * Return unread_messages_count if it exists as an annotated field.
      */
     readonly unread_messages_count: number | null;
 };
+
+/**
+ * The item's booking rules and how much of its limit the user has used.
+ *
+ * ``limit_hours`` is null when the item has no booking limit; the usage
+ * fields are then null too. Usage is reported for the period that contains
+ * the requested moment (``at``, default now).
+ */
+export type BookingQuota = {
+    item: string;
+    min_booking_hours: number | null;
+    limit_hours: number | null;
+    period: PeriodEnum | NullEnum | null;
+    period_start: string | null;
+    period_end: string | null;
+    used_hours: number | null;
+    remaining_hours: number | null;
+    short_notice_hours: number | null;
+    /**
+     * Whether a booking starting at the requested moment, made now, would count toward the limit (false when it is short-notice).
+     */
+    counts_toward_quota: boolean;
+};
+
+/**
+ * * `year` - Per year
+ * * `month` - Per month
+ */
+export type BookingQuotaPeriodEnum = 'year' | 'month';
 
 /**
  * * `books` - Bücher
@@ -674,6 +763,25 @@ export type Item = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -819,6 +927,25 @@ export type ItemList = {
      * Unbefristete Vermietungen ohne Rückgabedatum erlauben
      */
     rental_open_end?: boolean;
+    /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
     /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
@@ -1231,6 +1358,25 @@ export type PatchedBook = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -1311,6 +1457,20 @@ export type PatchedBooking = {
      */
     counter_offer?: string | null;
     accepted_by?: string | null;
+    /**
+     * Optional note on who will actually use the item, e.g. when booking on behalf of someone else.
+     */
+    booked_for?: string;
+    /**
+     * Counts toward booking limit
+     *
+     * False when the booking was made at short notice and is therefore exempt from the item's booking limit.
+     */
+    readonly counts_toward_quota?: boolean;
+    /**
+     * Set on the later parts of a booking that was split because it crossed into a new booking-limit period.
+     */
+    readonly split_from?: string | null;
     readonly created_at?: string;
     readonly updated_at?: string;
     /**
@@ -1470,6 +1630,25 @@ export type PatchedItem = {
      * Unbefristete Vermietungen ohne Rückgabedatum erlauben
      */
     rental_open_end?: boolean;
+    /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
     /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
@@ -1636,6 +1815,12 @@ export type PatchedUser = {
      */
     email?: string | string;
 };
+
+/**
+ * * `year` - Per year
+ * * `month` - Per month
+ */
+export type PeriodEnum = 'year' | 'month';
 
 /**
  * Private read-write CalDAV endpoint for the current user.
@@ -2223,6 +2408,25 @@ export type BookWritable = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -2323,6 +2527,25 @@ export type BookListWritable = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -2389,6 +2612,10 @@ export type BookingWritable = {
      */
     counter_offer?: string | null;
     accepted_by?: string | null;
+    /**
+     * Optional note on who will actually use the item, e.g. when booking on behalf of someone else.
+     */
+    booked_for?: string;
 };
 
 /**
@@ -2404,6 +2631,14 @@ export type BookingListWritable = {
      * Bis
      */
     time_to?: string | null;
+    /**
+     * Optional note on who will actually use the item, e.g. when booking on behalf of someone else.
+     */
+    booked_for?: string;
+    /**
+     * Set on the later parts of a booking that was split because it crossed into a new booking-limit period.
+     */
+    split_from?: string | null;
 };
 
 /**
@@ -2540,6 +2775,25 @@ export type ItemWritable = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -2639,6 +2893,25 @@ export type ItemListWritable = {
      * Unbefristete Vermietungen ohne Rückgabedatum erlauben
      */
     rental_open_end?: boolean;
+    /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
     /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
@@ -2969,6 +3242,25 @@ export type PatchedBookWritable = {
      */
     rental_open_end?: boolean;
     /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
+    /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
     payment_enabled?: boolean;
@@ -3035,6 +3327,10 @@ export type PatchedBookingWritable = {
      */
     counter_offer?: string | null;
     accepted_by?: string | null;
+    /**
+     * Optional note on who will actually use the item, e.g. when booking on behalf of someone else.
+     */
+    booked_for?: string;
 };
 
 /**
@@ -3143,6 +3439,25 @@ export type PatchedItemWritable = {
      * Unbefristete Vermietungen ohne Rückgabedatum erlauben
      */
     rental_open_end?: boolean;
+    /**
+     * Maximum number of hours one person may book this item per period (e.g. 96 for 4 days). Leave blank for no limit.
+     */
+    booking_quota_hours?: number | null;
+    /**
+     * Period the booking limit applies to (calendar year or month).
+     *
+     * * `year` - Per year
+     * * `month` - Per month
+     */
+    booking_quota_period?: BookingQuotaPeriodEnum;
+    /**
+     * Bookings made at most this many hours before they start do not count towards the booking limit. Leave blank to count every booking.
+     */
+    booking_quota_short_notice_hours?: number | null;
+    /**
+     * Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave blank for no minimum.
+     */
+    min_booking_hours?: number | null;
     /**
      * Zahlung über internes Zahlungssystem aktivieren
      */
@@ -3500,6 +3815,25 @@ export type BookingsConfirmReturnedCreateResponses = {
 };
 
 export type BookingsConfirmReturnedCreateResponse = BookingsConfirmReturnedCreateResponses[keyof BookingsConfirmReturnedCreateResponses];
+
+export type BookingsQuotaRetrieveData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Report usage for the period containing this moment (default: now), e.g. the start of the booking being planned.
+         */
+        at?: string;
+        item: string;
+    };
+    url: '/api/bookings/quota/';
+};
+
+export type BookingsQuotaRetrieveResponses = {
+    200: BookingQuota;
+};
+
+export type BookingsQuotaRetrieveResponse = BookingsQuotaRetrieveResponses[keyof BookingsQuotaRetrieveResponses];
 
 export type BooksListData = {
     body?: never;

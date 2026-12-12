@@ -15,6 +15,7 @@ import { useUpdateItem } from '@/hooks/useCreateItem';
 import { useMyItem } from '@/hooks/useMyItem';
 import { imagesAPI } from '@/services/custom/images';
 import {
+  BookingQuotaPeriodEnum,
   CategoryEnum,
   ConditionEnum,
   Image,
@@ -55,6 +56,12 @@ import {
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useFieldAutoSave } from '@/hooks/useFieldAutoSave';
+import {
+  BookingRulesFields,
+  bookingRulesFromItem,
+  bookingRulesPayload,
+  EMPTY_BOOKING_RULES,
+} from '@/components/items/BookingRulesFields';
 
 export type EditItemFormData = {
   name: string;
@@ -68,6 +75,10 @@ export type EditItemFormData = {
   rental_period: RentalPeriodEnum | '';
   rental_self_service: boolean;
   rental_open_end: boolean;
+  min_booking_hours: number | '';
+  booking_quota_hours: number | '';
+  booking_quota_period: BookingQuotaPeriodEnum;
+  booking_quota_short_notice_hours: number | '';
   /** Location FK id, or '' when the item is at the owner's own place. */
   location: string;
   [key: string]: unknown;
@@ -177,8 +188,10 @@ const EditItem = (props: EditItemExtensionProps = {}) => {
     rental_period: '' as RentalPeriodEnum | '',
     rental_self_service: false,
     rental_open_end: false,
+    ...EMPTY_BOOKING_RULES,
     location: '',
   });
+  const [bookingRulesOpen, setBookingRulesOpen] = useState(false);
 
   const { fieldStates, saveField } = useFieldAutoSave(editItemUuid);
   const originalValuesRef = useRef<Record<string, unknown>>({});
@@ -289,6 +302,7 @@ const EditItem = (props: EditItemExtensionProps = {}) => {
         rental_self_service:
           item.rental_self_service !== undefined ? item.rental_self_service : false,
         rental_open_end: item.rental_open_end !== undefined ? item.rental_open_end : false,
+        ...bookingRulesFromItem(item),
         location: item.location || '',
       };
 
@@ -309,8 +323,13 @@ const EditItem = (props: EditItemExtensionProps = {}) => {
         rental_period: loadedData.rental_period,
         rental_self_service: loadedData.rental_self_service,
         rental_open_end: loadedData.rental_open_end,
+        ...bookingRulesPayload(loadedData),
         location: loadedData.location === '' ? null : loadedData.location,
       };
+      // Show the booking rules right away when any are configured.
+      setBookingRulesOpen(
+        loadedData.min_booking_hours !== '' || loadedData.booking_quota_hours !== '',
+      );
 
       // Allow extensions to populate extra fields
       if (onDataLoaded) {
@@ -392,6 +411,7 @@ const EditItem = (props: EditItemExtensionProps = {}) => {
             : undefined,
           rental_self_service: hasRentalOptions ? formData.rental_self_service : undefined,
           rental_open_end: hasRentalOptions ? formData.rental_open_end : undefined,
+          ...(hasRentalOptions ? bookingRulesPayload(formData) : {}),
         };
 
         await updateItemMutation.mutateAsync({
@@ -939,6 +959,32 @@ const EditItem = (props: EditItemExtensionProps = {}) => {
               onFieldBlur={handleFieldBlur}
               onFieldChange={handleFieldChange}
             />
+
+            {(formData.sales_type === 'rent' || formData.sales_type === 'borrow') && (
+              <div>
+                <UnstyledButton
+                  type="button"
+                  onClick={() => setBookingRulesOpen(prev => !prev)}
+                  className="flex w-full items-center gap-2 pt-2"
+                >
+                  {bookingRulesOpen ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                  <Text size="sm" fw={500}>
+                    {t('bookingRules.title')}
+                  </Text>
+                </UnstyledButton>
+                <Collapse expanded={bookingRulesOpen}>
+                  <div className="pt-4">
+                    <BookingRulesFields
+                      formData={formData}
+                      setFormData={setFormData}
+                      disabled={aiProcessing}
+                      fieldStates={fieldStates}
+                      onFieldChange={handleFieldChange}
+                    />
+                  </div>
+                </Collapse>
+              </div>
+            )}
 
             <div className="flex items-end justify-between gap-4 pt-4">
               {/* Status field */}

@@ -301,6 +301,19 @@ const BookingConversationPanel = ({ bookingId, onBack }: BookingConversationPane
               </Text>
             </div>
           )}
+          {selectedBooking.booked_for && (
+            <div>
+              <Text size="sm" fw={500} className="mb-1">
+                {t('booking.bookedForLabel')}
+              </Text>
+              <Text size="sm">{selectedBooking.booked_for}</Text>
+            </div>
+          )}
+          {selectedBooking.split_from && (
+            <Text size="xs" c="dimmed">
+              {t('booking.splitPart')}
+            </Text>
+          )}
           {selectedBooking.counter_offer && (
             <div>
               <Text size="xs" fw={500} className="mb-1">

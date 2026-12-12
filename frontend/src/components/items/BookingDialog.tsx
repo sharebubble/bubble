@@ -1,4 +1,5 @@
-import { Button, Group, Input, Modal, NumberInput, Text } from '@mantine/core';
+import { Button, Group, Input, Modal, NumberInput, Text, TextInput } from '@mantine/core';
+import { BookingRulesHint } from '@/components/bookings/BookingRulesHint';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCreateBooking } from '@/hooks/useBookings';
 import {
@@ -91,6 +92,8 @@ export const BookingDialog = ({
   const [offerPrice, setOfferPrice] = useState('');
   const [timeFrom, setTimeFrom] = useState('');
   const [timeTo, setTimeTo] = useState('');
+  const [bookedFor, setBookedFor] = useState('');
+  const [rulesBlocking, setRulesBlocking] = useState(false);
 
   // Calculate total price based on time period
   const calculateTotalPrice = (): string => {
@@ -175,6 +178,7 @@ export const BookingDialog = ({
         offer: offerPrice === '' ? null : offerPrice,
         time_from: timeFrom === '' ? null : timeFrom,
         time_to: timeTo === '' ? null : timeTo,
+        booked_for: bookedFor.trim(),
         status: 1, // Pending status
       });
     } catch {
@@ -187,6 +191,7 @@ export const BookingDialog = ({
     setOfferPrice('');
     setTimeFrom('');
     setTimeTo('');
+    setBookedFor('');
     setDialogOpen(false);
 
     // If backend returned the created booking with a UUID, navigate to it
@@ -262,6 +267,24 @@ export const BookingDialog = ({
                     placeholder={t('booking.rentalEnd')}
                   />
                 </div>
+
+                <BookingRulesHint
+                  itemId={itemUuid}
+                  timeFrom={timeFrom}
+                  timeTo={timeTo}
+                  enabled={dialogOpen}
+                  onBlockingChange={setRulesBlocking}
+                />
+
+                <TextInput
+                  id="bookedFor"
+                  label={t('booking.bookedFor')}
+                  description={t('booking.bookedForHint')}
+                  placeholder={t('booking.bookedForPlaceholder')}
+                  value={bookedFor}
+                  maxLength={255}
+                  onChange={e => setBookedFor(e.currentTarget.value)}
+                />
               </>
             )}
 
@@ -305,7 +328,10 @@ export const BookingDialog = ({
             >
               {t('common.cancel')}
             </Button>
-            <Button type="submit" disabled={createBookingMutation.isPending}>
+            <Button
+              type="submit"
+              disabled={createBookingMutation.isPending || (isRental && rulesBlocking)}
+            >
               {createBookingMutation.isPending
                 ? t('common.submitting')
                 : t('booking.submitRequest')}

@@ -192,6 +192,8 @@ interface PricingFieldsProps {
     rental_period: RentalPeriodEnum | '';
     rental_self_service: boolean;
     rental_open_end: boolean;
+    /** Set when the item has a booking limit (open-ended rentals are then not allowed). */
+    booking_quota_hours?: number | '';
   };
   setFormData: (data: any) => void;
   disabled?: boolean;
@@ -227,6 +229,7 @@ export const PricingFields = ({
   const salesType = formData.sales_type as SalesTypeEnum | '';
   const showPrice = salesType !== '' && !PRICE_NULL_TYPES.includes(salesType as SalesTypeEnum);
   const showRentalOptions = salesType === 'rent' || salesType === 'borrow';
+  const hasBookingLimit = !!formData.booking_quota_hours;
 
   const handleSalesTypeChange = (value: SalesTypeEnum) => {
     const updates: any = { ...formData, sales_type: value };
@@ -339,6 +342,11 @@ export const PricingFields = ({
 
                 <Checkbox
                   label={t('editItem.rentalOpenEnd')}
+                  description={
+                    hasBookingLimit && !formData.rental_open_end
+                      ? t('bookingRules.openEndDisabled')
+                      : undefined
+                  }
                   checked={formData.rental_open_end}
                   onChange={e => {
                     const checked = e.currentTarget.checked;
@@ -348,7 +356,7 @@ export const PricingFields = ({
                     });
                     onFieldChange?.('rental_open_end', checked);
                   }}
-                  disabled={disabled}
+                  disabled={disabled || (hasBookingLimit && !formData.rental_open_end)}
                 />
               </div>
             </div>
