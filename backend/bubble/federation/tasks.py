@@ -15,6 +15,7 @@ from urllib.parse import urlparse
 import httpx
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import transaction
 from django.utils import timezone
 from huey.contrib.djhuey import db_task
 
@@ -215,6 +216,27 @@ def _resolve_local_item_from_uri(item_uri: str):
     return Item.objects.get(pk=item_uuid)
 
 
+def _check_remote_booking_rules(item, time_from, time_to, remote_actor):
+    """Check an inbound booking against the item's booking rules.
+
+    Returns ``(counts_toward_quota, error)``; ``error`` is a
+    ``BookingRuleError`` when a rule is broken. A remote booking maps to one
+    ActivityPub object, so it is refused (not split) when it crosses into a
+    new booking-limit period.
+    """
+    from bubble.bookings.limits import BookingRuleError, plan_booking  # noqa: PLC0415
+
+    if time_from is None:
+        return True, None
+    try:
+        plan = plan_booking(
+            item, time_from, time_to, remote_actor=remote_actor, allow_split=False
+        )
+    except BookingRuleError as exc:
+        return True, exc
+    return plan.counts_toward_quota, None
+
+
 def _handle_offer_booking(activity: dict):
     """Create a local Booking from an inbound ``Offer`` activity."""
     from decimal import Decimal, InvalidOperation  # noqa: PLC0415
@@ -274,22 +296,41 @@ def _handle_offer_booking(activity: dict):
         if obj.get("endTime"):
             time_to = parse_dt(obj["endTime"])
 
-    booking = Booking(
-        item=item,
-        remote_booker_actor=remote_actor,
-        status=BookingStatus.PENDING,
-        ap_id=ap_id,
-        time_from=time_from,
-        time_to=time_to,
-    )
-    if offer_amount is not None:
-        from djmoney.money import Money  # noqa: PLC0415
+    with transaction.atomic():
+        counts_toward_quota, rule_error = _check_remote_booking_rules(
+            item, time_from, time_to, remote_actor
+        )
+        booking = Booking(
+            item=item,
+            remote_booker_actor=remote_actor,
+            status=BookingStatus.REJECTED if rule_error else BookingStatus.PENDING,
+            ap_id=ap_id,
+            time_from=time_from,
+            time_to=time_to,
+            counts_toward_quota=counts_toward_quota,
+        )
+        if offer_amount is not None:
+            from djmoney.money import Money  # noqa: PLC0415
 
-        booking.offer = Money(offer_amount, offer_currency)
+            booking.offer = Money(offer_amount, offer_currency)
 
-    # Disable the outbound federation signal for this save (inbound path)
-    booking._skip_federation_signal = True  # noqa: SLF001
-    booking.save()
+        # Disable the outbound federation signal for this save (inbound path)
+        booking._skip_federation_signal = True  # noqa: SLF001
+        booking.save()
+
+    if rule_error is not None:
+        # Answer the remote booker with a Reject instead of bothering the owner.
+        from bubble.federation.outbox import publish_booking_reject  # noqa: PLC0415
+
+        logger.info(
+            "Rejected booking %s from remote actor %s: %s",
+            booking.pk,
+            actor_uri,
+            rule_error.code,
+        )
+        publish_booking_reject(booking)
+        return
+
     logger.info("Created local booking %s from remote actor %s", booking.pk, actor_uri)
 
     # Notify the local item owner via WebSocket

@@ -107,6 +107,37 @@ class Booking(models.Model):
         help_text=_("ActivityPub object URI for this booking."),
     )
 
+    booked_for = models.CharField(
+        max_length=255,
+        blank=True,
+        default="",
+        verbose_name=_("Booked for"),
+        help_text=_(
+            "Optional note on who will actually use the item, "
+            "e.g. when booking on behalf of someone else."
+        ),
+    )
+    counts_toward_quota = models.BooleanField(
+        default=True,
+        verbose_name=_("Counts toward booking limit"),
+        help_text=_(
+            "False when the booking was made at short notice and is therefore "
+            "exempt from the item's booking limit."
+        ),
+    )
+    split_from = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="split_parts",
+        verbose_name=_("Split from"),
+        help_text=_(
+            "Set on the later parts of a booking that was split because it "
+            "crossed into a new booking-limit period."
+        ),
+    )
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -118,6 +149,10 @@ class Booking(models.Model):
         indexes = [
             models.Index(fields=["user", "status"]),
             models.Index(fields=["item", "status"]),
+            models.Index(
+                fields=["item", "user", "counts_toward_quota", "time_from"],
+                name="bookings_quota_idx",
+            ),
         ]
         # Prevent overlapping confirmed bookings for the same item.
         # Uses PostgreSQL exclusion constraint on the tstzrange(time_from, time_to)

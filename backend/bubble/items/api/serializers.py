@@ -232,6 +232,21 @@ class ItemSerializer(serializers.ModelSerializer):
 
         # want_buy / want_rent: no price constraint
 
+        # A booking limit is counted from start to end, so it cannot be
+        # combined with open-ended rentals (which have no end).
+        def current(name):
+            return attrs.get(name, getattr(instance, name, None) if instance else None)
+
+        if current("booking_quota_hours") and current("rental_open_end"):
+            raise serializers.ValidationError(
+                {
+                    "booking_quota_hours": _(
+                        "A booking limit cannot be combined with open-ended "
+                        "rentals. Turn off open-ended rentals first."
+                    )
+                }
+            )
+
         # Validate status is allowed for the given sales_type
         if item_status is not None and sales_type is not None:
             allowed = ItemStatus.for_sales_type(sales_type)

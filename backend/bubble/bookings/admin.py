@@ -18,6 +18,7 @@ class BookingAdmin(SimpleHistoryAdmin):
     )
     list_filter = (
         "status",
+        "counts_toward_quota",
         ("item", admin.RelatedOnlyFieldListFilter),
         ("user", admin.RelatedOnlyFieldListFilter),
     )
@@ -25,6 +26,7 @@ class BookingAdmin(SimpleHistoryAdmin):
     ordering = ("-created_at",)
     list_select_related = ("item", "user")
     autocomplete_fields = ("item", "user")
+    raw_id_fields = ("split_from",)
     readonly_fields = ("created_at", "updated_at", "ap_id")
 
     @admin.display(description=_("Confirmed price"))

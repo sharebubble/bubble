@@ -72,6 +72,17 @@ class ItemAdmin(GuardedModelAdminMixin, SimpleHistoryAdmin):
             },
         ),
         (
+            _("Booking Rules"),
+            {
+                "fields": (
+                    "min_booking_hours",
+                    "booking_quota_hours",
+                    "booking_quota_period",
+                    "booking_quota_short_notice_hours",
+                ),
+            },
+        ),
+        (
             _("Additional Data"),
             {
                 "fields": ("properties",),

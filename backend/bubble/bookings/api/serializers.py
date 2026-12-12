@@ -2,6 +2,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
+from bubble.bookings.limits import BookingRuleError, plan_booking
 from bubble.bookings.models import Booking, BookingStatus, Message
 from bubble.bookings.quick_rent import QuickRentResult, is_open_ended_running
 from bubble.items.api.serializers import ItemMinimalSerializer
@@ -40,6 +41,9 @@ class BookingSerializer(serializers.ModelSerializer):
             "offer",
             "counter_offer",
             "accepted_by",
+            "booked_for",
+            "counts_toward_quota",
+            "split_from",
             "created_at",
             "updated_at",
             "unread_messages_count",
@@ -48,6 +52,8 @@ class BookingSerializer(serializers.ModelSerializer):
             "id",
             "user",
             "remote_booker_actor",
+            "counts_toward_quota",
+            "split_from",
             "created_at",
             "updated_at",
         ]
@@ -127,7 +133,73 @@ class BookingSerializer(serializers.ModelSerializer):
                 }
             )
 
+        self._apply_booking_rules(attrs, item, time_to)
+
         return super().validate(attrs)
+
+    # Statuses that use up the booking limit; reviving a booking from any
+    # other status (e.g. cancelled -> pending) must pass the rules again.
+    QUOTA_STATUSES = (
+        BookingStatus.PENDING,
+        BookingStatus.CONFIRMED,
+        BookingStatus.IN_PROGRESS,
+        BookingStatus.COMPLETED,
+    )
+
+    def _apply_booking_rules(self, attrs, item, time_to):
+        """Check the item's minimum duration and booking limit.
+
+        Runs on create, when the time range changes, and when a cancelled or
+        rejected booking is revived. Stores ``counts_toward_quota`` and, for a
+        new booking that crosses into a new quota period, the ranges of the
+        parts on ``self.booking_plan`` (the first part's end becomes this
+        booking's ``time_to``; the view creates the other parts).
+        """
+        self.booking_plan = None
+        if item is None:
+            return
+        instance = self.instance
+        if instance is not None:
+            times_changed = "time_from" in attrs or "time_to" in attrs
+            new_status = attrs.get("status", instance.status)
+            revived = (
+                instance.status not in self.QUOTA_STATUSES
+                and new_status in self.QUOTA_STATUSES
+            )
+            if not (times_changed or revived):
+                return
+
+        time_from = attrs.get("time_from") or getattr(instance, "time_from", None)
+        if time_from is None:
+            # Omitted on create: the model default ("now") applies; pin it so
+            # the checked range is the saved one.
+            time_from = timezone.now()
+            attrs["time_from"] = time_from
+
+        if instance is not None:
+            booker = {
+                "user": instance.user,
+                "remote_actor": instance.remote_booker_actor,
+            }
+        else:
+            booker = {"user": self.context["request"].user}
+
+        try:
+            plan = plan_booking(
+                item,
+                time_from,
+                time_to,
+                instance=instance,
+                allow_split=instance is None,
+                **booker,
+            )
+        except BookingRuleError as exc:
+            raise serializers.ValidationError(exc.as_dict(), code=exc.code) from exc
+
+        attrs["counts_toward_quota"] = plan.counts_toward_quota
+        if plan.is_split:
+            attrs["time_to"] = plan.pieces[0][1]
+            self.booking_plan = plan
 
     def validate_time_from(self, value):
         """Require a start time when one is explicitly submitted.
@@ -232,6 +304,8 @@ class BookingListSerializer(BookingSerializer):
             "created_at",
             "time_from",
             "time_to",
+            "booked_for",
+            "split_from",
             "unread_messages_count",
         ]
 
@@ -387,3 +461,30 @@ class QuickRentSerializer(serializers.Serializer):
         if actor is not None:
             return actor.display_name or actor.username
         return None
+
+
+class BookingQuotaSerializer(serializers.Serializer):
+    """The item's booking rules and how much of its limit the user has used.
+
+    ``limit_hours`` is null when the item has no booking limit; the usage
+    fields are then null too. Usage is reported for the period that contains
+    the requested moment (``at``, default now).
+    """
+
+    item = serializers.UUIDField()
+    min_booking_hours = serializers.IntegerField(allow_null=True)
+    limit_hours = serializers.IntegerField(allow_null=True)
+    period = serializers.ChoiceField(
+        choices=["year", "month"], allow_null=True, required=False
+    )
+    period_start = serializers.DateTimeField(allow_null=True)
+    period_end = serializers.DateTimeField(allow_null=True)
+    used_hours = serializers.FloatField(allow_null=True)
+    remaining_hours = serializers.FloatField(allow_null=True)
+    short_notice_hours = serializers.IntegerField(allow_null=True)
+    counts_toward_quota = serializers.BooleanField(
+        help_text=(
+            "Whether a booking starting at the requested moment, made now, "
+            "would count toward the limit (false when it is short-notice)."
+        )
+    )

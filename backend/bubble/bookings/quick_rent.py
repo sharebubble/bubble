@@ -68,6 +68,8 @@ def supports_quick_rent(item: Item) -> bool:
         item.rental_self_service
         and item.rental_open_end
         and item.sales_type in QUICK_RENT_SALES_TYPES
+        # Open-ended bookings are never allowed on items with a booking limit.
+        and not item.booking_quota_hours
     )
 
 
