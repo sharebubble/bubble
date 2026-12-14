@@ -6,6 +6,7 @@
  * count as a full day.
  */
 
+import type { RentalPeriod } from '@/lib/currency';
 import { BookingQuotaPeriodEnum } from '@/services/django';
 
 export const TOLERANCE_HOURS = 1 / 60;
@@ -22,6 +23,36 @@ export const formatHours = (hours: number, t: Translate): string => {
   if (rest || parts.length === 0) {
     parts.push(`${rest} ${rest === 1 ? t('time.hour') : t('time.hours')}`);
   }
+  return parts.join(' ');
+};
+
+/**
+ * Length of a booking in the item's rental period: weeks for weekly items,
+ * days for daily items (e.g. "2 days" rather than "48 hours"), hours
+ * otherwise. Whatever does not fill a whole period is added in the next
+ * smaller unit ("1 week 2 days", "1 day 3 hours"). A booking until 23:59
+ * rounds up to the full hour.
+ */
+export const formatRentalDuration = (
+  hours: number,
+  rentalPeriod: RentalPeriod,
+  t: Translate,
+): string => {
+  let rest = Math.max(Math.round(hours), 0);
+  const parts: string[] = [];
+  const push = (count: number, one: string, many: string) => {
+    if (count) parts.push(`${count} ${count === 1 ? t(one) : t(many)}`);
+  };
+  if (rentalPeriod === 'w') {
+    push(Math.floor(rest / 168), 'time.week', 'time.weeks');
+    rest %= 168;
+  }
+  if (rentalPeriod === 'w' || rentalPeriod === 'd') {
+    push(Math.floor(rest / 24), 'time.day', 'time.days');
+    rest %= 24;
+  }
+  push(rest, 'time.hour', 'time.hours');
+  if (parts.length === 0) parts.push(`0 ${t('time.hours')}`);
   return parts.join(' ');
 };
 

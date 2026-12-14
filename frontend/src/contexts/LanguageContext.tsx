@@ -290,6 +290,8 @@ const translations = {
     'time.hours': 'hours',
     'time.day': 'day',
     'time.days': 'days',
+    'time.week': 'week',
+    'time.weeks': 'weeks',
 
     // Booking rules (minimum duration, booking limit)
     'bookingRules.title': 'Booking rules',
@@ -1133,6 +1135,8 @@ const translations = {
     'time.hours': 'Stunden',
     'time.day': 'Tag',
     'time.days': 'Tage',
+    'time.week': 'Woche',
+    'time.weeks': 'Wochen',
 
     // Buchungsregeln (Mindestdauer, Buchungslimit)
     'bookingRules.title': 'Buchungsregeln',

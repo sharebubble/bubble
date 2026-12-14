@@ -10,6 +10,7 @@ import {
 } from '@mantine/core';
 import { useLanguage } from '@/contexts/LanguageContext';
 import type { RentalPeriod } from '@/lib/currency';
+import { formatRentalDuration } from '@/lib/bookingRules';
 import { cn } from '@/lib/utils';
 import { publicBookingsList } from '@/services/django';
 import { useQuery } from '@tanstack/react-query';
@@ -582,11 +583,8 @@ export const RentalCalendar = ({
   };
 
   const formatDurationLabel = (start: Date, end: Date) => {
-    const hours = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60));
-    if (viewMode === 'monthly') {
-      return `${Math.max(1, Math.round(hours / 24))} ${t('calendar.days')}`;
-    }
-    return `${hours} ${t('calendar.hours')}`;
+    const hours = (end.getTime() - start.getTime()) / (1000 * 60 * 60);
+    return formatRentalDuration(hours, rentalPeriod, t);
   };
 
   // Live range while a start is pending: ordered start/end plus the unit padding
@@ -1010,9 +1008,7 @@ export const RentalCalendar = ({
             {format(selectedEnd, 'EEE, MMM d, yyyy HH:mm')}
           </Text>
           <Text size="sm" fw={600} mt="xs">
-            {t('calendar.duration')}:{' '}
-            {Math.round((selectedEnd.getTime() - selectedStart.getTime()) / (1000 * 60 * 60))}{' '}
-            {t('calendar.hours')}
+            {t('calendar.duration')}: {formatDurationLabel(selectedStart, selectedEnd)}
           </Text>
 
           {/* Book Now button bottom-right */}

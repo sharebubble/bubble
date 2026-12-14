@@ -2,6 +2,7 @@ import { Button, Group, Input, Modal, NumberInput, Text, TextInput } from '@mant
 import { BookingRulesHint } from '@/components/bookings/BookingRulesHint';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCreateBooking } from '@/hooks/useBookings';
+import { formatRentalDuration } from '@/lib/bookingRules';
 import {
   formatPrice,
   getHoursPerRentalPeriod,
@@ -303,7 +304,7 @@ export const BookingDialog = ({
                   if (hours > 0) {
                     return (
                       <Text size="sm" c="dimmed">
-                        {hours} {hours === 1 ? t('time.hour') : t('time.hours')}
+                        {formatRentalDuration(hours, rentalPeriod, t)}
                       </Text>
                     );
                   }
