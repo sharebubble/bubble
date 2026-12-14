@@ -22,7 +22,7 @@ msgstr "Bestätigter Preis"
 
 #: bubble/bookings/api/serializers.py:108
 msgid "You already have a pending booking request for this item."
-msgstr "Sie haben bereits eine ausstehende Buchungsanfrage für diesen Artikel."
+msgstr "Du hast bereits eine ausstehende Buchungsanfrage für diesen Artikel."
 
 #: bubble/bookings/api/serializers.py:122
 msgid "Offer can only be set for pending bookings."
@@ -38,8 +38,7 @@ msgstr "Eine Buchung braucht eine Startzeit."
 
 #: bubble/bookings/api/serializers.py:247
 msgid "Use the confirm-received action to start a rental."
-msgstr ""
-"Verwenden Sie die Aktion „Erhalt bestätigen“, um eine Miete zu beginnen."
+msgstr "Eine Miete beginnt mit der Aktion „Erhalt bestätigen“."
 
 #: bubble/bookings/api/serializers.py:263
 msgid "This booking has already ended and can no longer be cancelled."
@@ -56,11 +55,11 @@ msgstr "Ungültige Statusänderung."
 
 #: bubble/bookings/api/serializers.py:297
 msgid "You cannot set an offer if you're not the owner."
-msgstr "Sie können kein Angebot setzen, wenn Sie nicht der Eigentümer sind."
+msgstr "Ein Angebot kann nur setzen, wer nicht Eigentümer ist."
 
 #: bubble/bookings/api/serializers.py:307
 msgid "You cannot set a counter-offer on your own booking."
-msgstr "Sie können kein Gegenangebot für Ihre eigene Buchung setzen."
+msgstr "Für die eigene Buchung kann kein Gegenangebot gesetzt werden."
 
 #: bubble/bookings/api/views.py:65
 msgid ""
@@ -68,7 +67,7 @@ msgid ""
 "period. Please choose a different time."
 msgstr ""
 "Dieser Artikel ist im gewünschten Zeitraum bereits vermietet oder hat eine "
-"offene Miete. Bitte wählen Sie eine andere Zeit."
+"offene Miete. Bitte wähle eine andere Zeit."
 
 #: bubble/bookings/api/views.py:220
 #, python-brace-format
@@ -184,8 +183,8 @@ msgid ""
 "This booking crosses into a new booking-limit period. Please make a separate "
 "booking for each period."
 msgstr ""
-"Diese Buchung reicht in einen neuen Zeitraum des Buchungslimits. Bitte "
-"machen Sie für jeden Zeitraum eine eigene Buchung."
+"Diese Buchung reicht in einen neuen Zeitraum des Buchungslimits. Bitte mache "
+"für jeden Zeitraum eine eigene Buchung."
 
 #: bubble/bookings/limits.py:370
 #, python-format
@@ -356,7 +355,7 @@ msgstr "Entfernter Benutzer"
 
 #: bubble/bookings/signals.py:125
 msgid "A new booking has been created for your item."
-msgstr "Eine neue Buchung wurde für Ihren Artikel erstellt."
+msgstr "Für deinen Artikel wurde eine neue Buchung erstellt."
 
 #: bubble/books/api/filters.py:27 bubble/items/api/filters.py:79
 msgid "Search"
@@ -370,10 +369,10 @@ msgid ""
 "with title matches first and approximate matches last."
 msgstr ""
 "Freitextsuche über Titel, Beschreibung, Autor, Verlag, Thema und ISBN. Alle "
-"Begriffe müssen passen; mit \"Anführungszeichen\" suchen Sie nach einer "
-"Wortgruppe. Akzente werden ignoriert, und falsch geschriebene Begriffe "
-"finden trotzdem ähnliche Titel. Treffer im Titel werden zuerst angezeigt, "
-"ungefähre Treffer zuletzt."
+"Begriffe müssen passen; mit \"Anführungszeichen\" wird nach einer Wortgruppe "
+"gesucht. Akzente werden ignoriert, und falsch geschriebene Begriffe finden "
+"trotzdem ähnliche Titel. Treffer im Titel werden zuerst angezeigt, ungefähre "
+"Treffer zuletzt."
 
 #: bubble/books/services.py:57
 #, python-format
@@ -382,11 +381,11 @@ msgstr "Ungültiges ISBN-Format: %(isbn)s"
 
 #: bubble/caldav/api/views.py:97
 msgid "You cannot view this item."
-msgstr "Sie dürfen diesen Artikel nicht ansehen."
+msgstr "Keine Berechtigung, diesen Artikel anzusehen."
 
 #: bubble/caldav/api/views.py:160
 msgid "You cannot view this collection."
-msgstr "Sie dürfen diese Sammlung nicht ansehen."
+msgstr "Keine Berechtigung, diese Sammlung anzusehen."
 
 #: bubble/caldav/models.py:42
 msgid "Item feed"
@@ -410,7 +409,7 @@ msgstr "Vom Client gewählter .ics-Dateiname innerhalb der Kalendersammlung."
 
 #: bubble/collections/api/serializers.py:106
 msgid "You don't have permission to add this item."
-msgstr "Sie haben keine Berechtigung, diesen Artikel hinzuzufügen."
+msgstr "Keine Berechtigung, diesen Artikel hinzuzufügen."
 
 #: bubble/collections/api/serializers.py:119 bubble/collections/models.py:131
 msgid "This item is already in the collection."
@@ -471,7 +470,7 @@ msgstr "Berechtigung erfolgreich aktualisiert"
 
 #: bubble/collections/api/views.py:413
 msgid "You don't have permission to add items to this collection"
-msgstr "Sie haben keine Berechtigung, dieser Sammlung Artikel hinzuzufügen"
+msgstr "Keine Berechtigung, dieser Sammlung Artikel hinzuzufügen"
 
 #: bubble/collections/apps.py:8
 msgid "Collections"
@@ -512,7 +511,7 @@ msgstr "Die Bewertung muss zwischen %(min)d und %(max)d liegen."
 
 #: bubble/comments/api/serializers.py:68
 msgid "You cannot comment on this item."
-msgstr "Sie können diesen Artikel nicht kommentieren."
+msgstr "Dieser Artikel kann nicht kommentiert werden."
 
 #: bubble/comments/models.py:34
 msgid "The comment text, e.g. a question or shared experience."
@@ -664,7 +663,7 @@ msgstr "Design erfolgreich aktualisiert"
 
 #: bubble/favorites/api/serializers.py:31
 msgid "You cannot favorite an item you are not allowed to see."
-msgstr "Sie können keinen Artikel favorisieren, den Sie nicht sehen dürfen."
+msgstr "Nur sichtbare Artikel können favorisiert werden."
 
 #: bubble/favorites/models.py:73
 msgid "Favorite item"
@@ -694,7 +693,7 @@ msgstr "Seitennavigation"
 
 #: bubble/favorites/templates/favorites/user_favorites.html:72
 msgid "You haven't added any favorites yet."
-msgstr "Sie haben noch keine Favoriten hinzugefügt."
+msgstr "Du hast noch keine Favoriten hinzugefügt."
 
 #: bubble/favorites/templates/favorites/user_favorites.html:74
 msgid "No favorites to display."
@@ -714,15 +713,15 @@ msgstr "Abbrechen"
 
 #: bubble/favorites/templates/favorites/user_favorites.html:136
 msgid "Error deleting favorite. Please try again."
-msgstr "Fehler beim Löschen des Favoriten. Bitte versuchen Sie es erneut."
+msgstr "Fehler beim Löschen des Favoriten. Bitte versuche es erneut."
 
 #: bubble/favorites/templates/favorites/user_favorites.html:140
 msgid "Network error. Please try again."
-msgstr "Netzwerkfehler. Bitte versuchen Sie es erneut."
+msgstr "Netzwerkfehler. Bitte versuche es erneut."
 
 #: bubble/favorites/templates/favorites/user_favorites.html:170
 msgid "Are you sure you want to delete this favorite?"
-msgstr "Sind Sie sicher, dass Sie diesen Favoriten löschen möchten?"
+msgstr "Möchtest du diesen Favoriten wirklich löschen?"
 
 #: bubble/favorites/views.py:23 bubble/favorites/views.py:39
 msgid "URL is required"
@@ -1140,7 +1139,7 @@ msgstr "Ausgehende Zustellungen"
 
 #: bubble/federation/tasks.py:474
 msgid "A new booking has been created for your item (via federation)."
-msgstr "Für Ihren Artikel wurde eine neue Buchung erstellt (über Föderation)."
+msgstr "Für deinen Artikel wurde eine neue Buchung erstellt (über Föderation)."
 
 #: bubble/items/admin.py:53
 msgid "Item Details"
@@ -1174,13 +1173,13 @@ msgid ""
 "approximate matches last."
 msgstr ""
 "Freitextsuche über Titel und Beschreibung. Alle Begriffe müssen passen; mit "
-"\"Anführungszeichen\" suchen Sie nach einer Wortgruppe. Akzente werden "
+"\"Anführungszeichen\" wird nach einer Wortgruppe gesucht. Akzente werden "
 "ignoriert, und falsch geschriebene Begriffe finden trotzdem ähnliche Titel. "
 "Treffer im Titel werden zuerst angezeigt, ungefähre Treffer zuletzt."
 
 #: bubble/items/api/serializers.py:47
 msgid "You can only create images for items you own."
-msgstr "Sie können nur Bilder für Artikel erstellen, die Sie besitzen."
+msgstr "Bilder können nur für eigene Artikel erstellt werden."
 
 #: bubble/items/api/serializers.py:216
 msgid "Price must be greater than 0 if provided."
@@ -1196,8 +1195,8 @@ msgid ""
 "A booking limit cannot be combined with open-ended rentals. Turn off open-"
 "ended rentals first."
 msgstr ""
-"Ein Buchungslimit kann nicht mit offenen Mieten kombiniert werden. Schalten "
-"Sie offene Mieten zuerst aus."
+"Ein Buchungslimit kann nicht mit offenen Mieten kombiniert werden. Schalte "
+"offene Mieten zuerst aus."
 
 #: bubble/items/api/serializers.py:257
 #, python-format
@@ -1225,7 +1224,7 @@ msgstr "Nur der Eigentümer kann Miteigentümer und Betrachter verwalten."
 #: bubble/items/api/views.py:627 bubble/items/api/views.py:642
 #: bubble/items/api/views.py:691 bubble/items/api/views.py:704
 msgid "Provide 'user' or 'group'."
-msgstr "Geben Sie 'user' oder 'group' an."
+msgstr "Gib 'user' oder 'group' an."
 
 #: bubble/items/models.py:25
 msgid "New"
