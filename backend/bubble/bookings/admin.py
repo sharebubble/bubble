@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.utils.translation import gettext_lazy as _
 from simple_history.admin import SimpleHistoryAdmin
 
+from bubble.core.admin_filters import AutocompleteListFilter, autocomplete_filter_media
+
 from .models import Booking
 
 
@@ -16,18 +18,29 @@ class BookingAdmin(SimpleHistoryAdmin):
         "confirmed_price",
         "created_at",
     )
+    # Year / month / day drill-down above the list, by booking start.
+    date_hierarchy = "time_from"
+    # Item and user filters search as you type instead of listing every
+    # item / user in the sidebar.
     list_filter = (
+        ("item", AutocompleteListFilter),
+        ("user", AutocompleteListFilter),
         "status",
         "counts_toward_quota",
-        ("item", admin.RelatedOnlyFieldListFilter),
-        ("user", admin.RelatedOnlyFieldListFilter),
     )
     search_fields = ("item__name", "user__username", "user__name")
     ordering = ("-created_at",)
     list_select_related = ("item", "user")
-    autocomplete_fields = ("item", "user")
+    autocomplete_fields = ("item", "user", "accepted_by")
     raw_id_fields = ("split_from",)
     readonly_fields = ("created_at", "updated_at", "ap_id")
+
+    @property
+    def media(self):
+        return super().media + autocomplete_filter_media(
+            self,
+            Booking._meta.get_field("item"),  # noqa: SLF001
+        )
 
     @admin.display(description=_("Confirmed price"))
     def confirmed_price(self, obj):

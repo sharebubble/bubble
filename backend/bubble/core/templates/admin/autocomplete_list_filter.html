@@ -1,0 +1,25 @@
+{% load i18n %}
+<details data-filter-title="{{ title }}" open>
+  <summary>{% blocktranslate with filter_title=title %} By {{ filter_title }} {% endblocktranslate %}</summary>
+  <div style="padding: 4px 15px 8px 15px;">
+    {{ spec.rendered_widget }}
+  </div>
+</details>
+<script>
+  // Apply the filter as soon as an option is picked (or cleared).
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.django || !window.django.jQuery) return;
+    var $ = window.django.jQuery;
+    $('select[data-autocomplete-filter="{{ spec.lookup_kwarg|escapejs }}"]').on('change', function () {
+      var url = new URL(window.location.href);
+      var key = this.getAttribute('data-autocomplete-filter');
+      if (this.value) {
+        url.searchParams.set(key, this.value);
+      } else {
+        url.searchParams.delete(key);
+      }
+      url.searchParams.delete('p');
+      window.location.href = url.toString();
+    });
+  });
+</script>
