@@ -1417,7 +1417,7 @@ msgid ""
 "Rent."
 msgstr ""
 "Wie der Artikel angeboten wird: Verkaufen, Verschenken, Vermieten, "
-"Verleihen, Gesucht — kaufen oder Gesucht — mieten."
+"Ausleihen, Gesucht — kaufen oder Gesucht — mieten."
 
 #: bubble/items/models.py:272
 msgid ""
@@ -1425,7 +1425,7 @@ msgid ""
 "items. Rental price per rental_period (when sales type is rent)."
 msgstr ""
 "Preis für Verkaufs-/Mietartikel (muss > 0 sein). Für Verschenk-/"
-"Verleihartikel leer lassen. Mietpreis pro rental_period (bei Angebotsart "
+"Ausleihartikel leer lassen. Mietpreis pro rental_period (bei Angebotsart "
 "Vermieten)."
 
 #: bubble/items/models.py:284
