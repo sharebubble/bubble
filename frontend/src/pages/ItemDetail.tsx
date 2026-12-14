@@ -1,6 +1,7 @@
 import { BookingDialog } from '@/components/items/BookingDialog';
 import { CalendarSubscribeButton } from '@/components/calendar/CalendarSubscribeButton';
 import { FavoriteButton } from '@/components/items/FavoriteButton';
+import { ExpandableText } from '@/components/items/ExpandableText';
 import { ItemComments } from '@/components/items/ItemComments';
 import { PreviousRentals } from '@/components/items/PreviousRentals';
 import { BookingStatsDialog } from '@/components/items/BookingStatsDialog';
@@ -230,8 +231,8 @@ const ItemDetail = () => {
   );
 
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-8">
-      <div className="mb-4 flex items-start justify-between gap-2">
+    <div className="container mx-auto max-w-5xl px-4 py-8">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         {/* Back button with the item's category and status badges below it */}
         <div className="flex min-w-0 flex-col items-start gap-3">
           <BackButton />
@@ -272,8 +273,8 @@ const ItemDetail = () => {
             )}
           </div>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className="flex items-center gap-2">
+        <div className="ml-auto flex flex-col items-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             {/* Favorites are per user, so the heart is only offered once signed in. */}
             {user && itemUuid && <FavoriteButton itemId={itemUuid} />}
             {user && itemUuid && (
@@ -287,6 +288,15 @@ const ItemDetail = () => {
             <ShareButton url={shareUrl} title={name} text={description || undefined} />
             {/* Calendar subscription — any logged-in user, bookable items only */}
             {user && isRental && itemUuid && <CalendarSubscribeButton kind="item" id={itemUuid} />}
+            {/* Primary action at the top right, so it doesn't narrow the description. */}
+            {showBookingAction &&
+              (user ? (
+                bookingDialog
+              ) : (
+                <Tooltip label={t('auth.loginRequired')}>
+                  <span className="inline-block">{bookingDialog}</span>
+                </Tooltip>
+              ))}
           </div>
           {/* Owner actions, below the item icons */}
           {isOwner && (
@@ -323,7 +333,11 @@ const ItemDetail = () => {
           calendar's 700px inner width would widen the page past the screen
           instead of scrolling inside its own overflow container. */}
       <div className={cn('grid grid-cols-1 gap-8', hasImages && 'md:grid-cols-2')}>
-        {hasImages && <ItemImageCarousel images={images} itemName={name} />}
+        {hasImages && (
+          <div className="min-w-0 md:sticky md:top-4 md:self-start">
+            <ItemImageCarousel images={images} itemName={name} />
+          </div>
+        )}
 
         {/* Item details */}
         <div className="flex flex-col gap-6">
@@ -374,27 +388,7 @@ const ItemDetail = () => {
             />
           </div>
 
-          {/* Description, with the booking action on its right. */}
-          {(hasDescription || showBookingAction) && (
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              {hasDescription && (
-                <Text c="dimmed" className="min-w-0 flex-1 basis-60">
-                  {convertLineBreaks(description)}
-                </Text>
-              )}
-              {showBookingAction && (
-                <div className="ml-auto shrink-0">
-                  {user ? (
-                    bookingDialog
-                  ) : (
-                    <Tooltip label={t('auth.loginRequired')}>
-                      <span className="inline-block">{bookingDialog}</span>
-                    </Tooltip>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+          {hasDescription && <ExpandableText>{convertLineBreaks(description)}</ExpandableText>}
 
           {properties.length > 0 && (
             <div className="space-y-2">
