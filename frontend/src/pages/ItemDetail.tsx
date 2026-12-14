@@ -232,7 +232,46 @@ const ItemDetail = () => {
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
       <div className="mb-4 flex items-start justify-between gap-2">
-        <BackButton />
+        {/* Back button with the item's category and status badges below it */}
+        <div className="flex min-w-0 flex-col items-start gap-3">
+          <BackButton />
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge leftSection={createElement(getCategoryIcon(category), { size: 14 })}>
+              {t(`categories.${category}`)}
+            </Badge>
+            <Badge variant="light" color="gray">
+              {conditionLabel}
+            </Badge>
+            {item.status !== undefined && item.status !== null && (
+              <Badge color={getStatusMantineColor(item.status)}>
+                {getStatusLabel(item.status) ? t(`status.${getStatusLabel(item.status)}`) : ''}
+              </Badge>
+            )}
+            {sales_type && (
+              <Badge {...getSalesTypeBadgeProps(sales_type)}>
+                {t(`item.salesType.badge.${sales_type}`)}
+              </Badge>
+            )}
+            {item.rental_self_service && (
+              <Tooltip
+                multiline
+                w={240}
+                label={
+                  <div>
+                    <Text size="sm" fw={500}>
+                      {t('item.instantRental')}
+                    </Text>
+                    <Text size="xs">{t('item.instantRentalTooltip')}</Text>
+                  </div>
+                }
+              >
+                <Badge color="yellow" className="cursor-default">
+                  <Zap size={12} className="fill-current block" />
+                </Badge>
+              </Tooltip>
+            )}
+          </div>
+        </div>
         <div className="flex flex-col items-end gap-2">
           <div className="flex items-center gap-2">
             {/* Favorites are per user, so the heart is only offered once signed in. */}
@@ -289,43 +328,6 @@ const ItemDetail = () => {
         {/* Item details */}
         <div className="flex flex-col gap-6">
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge leftSection={createElement(getCategoryIcon(category), { size: 14 })}>
-                {t(`categories.${category}`)}
-              </Badge>
-              <Badge variant="light" color="gray">
-                {conditionLabel}
-              </Badge>
-              {item.status !== undefined && item.status !== null && (
-                <Badge color={getStatusMantineColor(item.status)}>
-                  {getStatusLabel(item.status) ? t(`status.${getStatusLabel(item.status)}`) : ''}
-                </Badge>
-              )}
-              {sales_type && (
-                <Badge {...getSalesTypeBadgeProps(sales_type)}>
-                  {t(`item.salesType.badge.${sales_type}`)}
-                </Badge>
-              )}
-              {item.rental_self_service && (
-                <Tooltip
-                  multiline
-                  w={240}
-                  label={
-                    <div>
-                      <Text size="sm" fw={500}>
-                        {t('item.instantRental')}
-                      </Text>
-                      <Text size="xs">{t('item.instantRentalTooltip')}</Text>
-                    </div>
-                  }
-                >
-                  <Badge color="yellow" className="cursor-default">
-                    <Zap size={12} className="fill-current block" />
-                  </Badge>
-                </Tooltip>
-              )}
-            </div>
-
             <h1 className="text-3xl font-bold leading-tight">{name}</h1>
 
             <Text component="div" size="sm" c="dimmed" className="flex items-center gap-2">
