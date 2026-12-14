@@ -153,6 +153,13 @@ def period_label(item: Item, start: datetime) -> str:
     return str(local.year)
 
 
+def per_period(item: Item) -> str:
+    """Return "per year" or "per month", for messages about the limit."""
+    if item.booking_quota_period == BookingQuotaPeriod.MONTH:
+        return _("per month")
+    return _("per year")
+
+
 def is_short_notice(item: Item, time_from: datetime, now: datetime) -> bool:
     window = short_notice_window(item)
     return window is not None and time_from - now <= window
@@ -367,7 +374,7 @@ def plan_booking(  # noqa: PLR0913
                 )
                 % {
                     "limit": format_duration(limit),
-                    "per": str(item.get_booking_quota_period_display()).lower(),
+                    "per": per_period(item),
                     "remaining": format_duration(limit - used),
                     "period": period_label(item, start),
                     "after": format_duration(
