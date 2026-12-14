@@ -3,6 +3,7 @@ import { CalendarSubscribeButton } from '@/components/calendar/CalendarSubscribe
 import { FavoriteButton } from '@/components/items/FavoriteButton';
 import { ItemComments } from '@/components/items/ItemComments';
 import { PreviousRentals } from '@/components/items/PreviousRentals';
+import { BookingStatsDialog } from '@/components/items/BookingStatsDialog';
 import { ItemImageCarousel } from '@/components/items/ItemImageCarousel';
 import { RentalCalendar } from '@/components/items/RentalCalendar';
 import { ShareButton } from '@/components/items/ShareButton';
@@ -28,7 +29,17 @@ import { getCategoryIcon } from '@/lib/categoryIcons';
 import { ActionIcon, Badge, Button, Text, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { formatDistanceToNow } from 'date-fns';
-import { BookMarked, Calendar, Edit3, History, MapPin, QrCode, Trash2, Zap } from 'lucide-react';
+import {
+  BookMarked,
+  Calendar,
+  ChartBar,
+  Edit3,
+  History,
+  MapPin,
+  QrCode,
+  Trash2,
+  Zap,
+} from 'lucide-react';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
@@ -45,6 +56,7 @@ const ItemDetail = () => {
   const [selectedStartDate, setSelectedStartDate] = useState<Date | undefined>();
   const [selectedEndDate, setSelectedEndDate] = useState<Date | undefined>();
   const [showBookingDialog, setShowBookingDialog] = useState(false);
+  const [showStats, setShowStats] = useState(false);
 
   const location = useLocation();
   const rentalCalendarRef = useRef<HTMLDivElement | null>(null);
@@ -187,6 +199,7 @@ const ItemDetail = () => {
       ? false
       : (isOwner && !!price && !isRental) || (!buyingAllowed && !!price && !isRental));
   const showBookingAction = !isOwner || isRental || isWanted;
+  const hasDescription = description !== undefined && description !== null && description !== '';
   // Scan-to-rent QR codes need auto-approval (nobody confirms a scan by hand)
   // and open-ended rentals (the return time is only known at the next scan).
   const supportsQuickRent = isRental && !!item.rental_self_service && !!item.rental_open_end;
@@ -223,6 +236,9 @@ const ItemDetail = () => {
         <div className="flex items-center gap-2">
           {/* Favorites are per user, so the heart is only offered once signed in. */}
           {user && itemUuid && <FavoriteButton itemId={itemUuid} />}
+          {user && itemUuid && (
+            <AddToCollectionPopover itemId={itemUuid} iconOnly iconSize="lg" iconVariant="light" />
+          )}
           <ShareButton url={shareUrl} title={name} text={description || undefined} />
           {/* Calendar subscription — any logged-in user, bookable items only */}
           {user && isRental && itemUuid && <CalendarSubscribeButton kind="item" id={itemUuid} />}
@@ -322,8 +338,26 @@ const ItemDetail = () => {
             />
           </div>
 
-          {description !== undefined && description !== '' && (
-            <Text c="dimmed">{convertLineBreaks(description)}</Text>
+          {/* Description, with the booking action on its right. */}
+          {(hasDescription || showBookingAction) && (
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              {hasDescription && (
+                <Text c="dimmed" className="min-w-0 flex-1 basis-60">
+                  {convertLineBreaks(description)}
+                </Text>
+              )}
+              {showBookingAction && (
+                <div className="ml-auto shrink-0">
+                  {user ? (
+                    bookingDialog
+                  ) : (
+                    <Tooltip label={t('auth.loginRequired')}>
+                      <span className="inline-block">{bookingDialog}</span>
+                    </Tooltip>
+                  )}
+                </div>
+              )}
+            </div>
           )}
 
           {properties.length > 0 && (
@@ -345,61 +379,45 @@ const ItemDetail = () => {
           )}
 
           {/* Action buttons */}
-          {(isOwner || showBookingAction) && (
+          {isOwner && (
             <div className="flex flex-wrap items-center gap-2 pt-2">
-              {isOwner && (
-                <>
-                  <ActionIcon
-                    component={Link}
-                    to={category === 'books' ? `/edit-book/${item.id}` : `/edit-item/${item.id}`}
+              <ActionIcon
+                component={Link}
+                to={category === 'books' ? `/edit-book/${item.id}` : `/edit-item/${item.id}`}
+                variant="outline"
+                size="lg"
+                aria-label={t('common.edit')}
+              >
+                <Edit3 size={16} />
+              </ActionIcon>
+              <ActionIcon
+                variant="filled"
+                color="red"
+                size="lg"
+                onClick={openDeleteConfirm}
+                aria-label={t('common.delete')}
+              >
+                <Trash2 size={16} />
+              </ActionIcon>
+              {supportsQuickRent && (
+                <Tooltip label={t('quickRent.downloadPdfTooltip')} multiline w={240}>
+                  <Button
                     variant="outline"
-                    size="lg"
-                    aria-label={t('common.edit')}
+                    leftSection={<QrCode size={16} />}
+                    loading={downloadQuickRentPdf.isPending}
+                    onClick={() =>
+                      downloadQuickRentPdf.mutate({
+                        itemId: item.id,
+                        fileName: `quick-rent-${item.slug || item.id}.pdf`,
+                      })
+                    }
                   >
-                    <Edit3 size={16} />
-                  </ActionIcon>
-                  <ActionIcon
-                    variant="filled"
-                    color="red"
-                    size="lg"
-                    onClick={openDeleteConfirm}
-                    aria-label={t('common.delete')}
-                  >
-                    <Trash2 size={16} />
-                  </ActionIcon>
-                  {supportsQuickRent && (
-                    <Tooltip label={t('quickRent.downloadPdfTooltip')} multiline w={240}>
-                      <Button
-                        variant="outline"
-                        leftSection={<QrCode size={16} />}
-                        loading={downloadQuickRentPdf.isPending}
-                        onClick={() =>
-                          downloadQuickRentPdf.mutate({
-                            itemId: item.id,
-                            fileName: `quick-rent-${item.slug || item.id}.pdf`,
-                          })
-                        }
-                      >
-                        {t('quickRent.downloadPdf')}
-                      </Button>
-                    </Tooltip>
-                  )}
-                </>
+                    {t('quickRent.downloadPdf')}
+                  </Button>
+                </Tooltip>
               )}
-
-              {showBookingAction &&
-                (user ? (
-                  bookingDialog
-                ) : (
-                  <Tooltip label={t('auth.loginRequired')}>
-                    <span className="inline-block">{bookingDialog}</span>
-                  </Tooltip>
-                ))}
             </div>
           )}
-
-          {/* Add to collection — always shown to logged-in users */}
-          {user && <AddToCollectionPopover itemId={item.id} />}
 
           {/* Collections this item appears in */}
           {user && itemCollections && itemCollections.length > 0 && (
@@ -442,9 +460,11 @@ const ItemDetail = () => {
 
       {/* Previous rentals — logged-in users can see who rented a rental
           item and for how long. Other items link to the full history. */}
-      <div className="mt-10">
+      <div className="mt-10 flex flex-wrap items-start justify-between gap-4">
         {isRental && user ? (
-          <PreviousRentals itemId={item.id} />
+          <div className="min-w-0 flex-1">
+            <PreviousRentals itemId={item.id} />
+          </div>
         ) : (
           <div>
             <Button
@@ -457,7 +477,20 @@ const ItemDetail = () => {
             </Button>
           </div>
         )}
+        {user && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="ml-auto shrink-0"
+            leftSection={<ChartBar size={16} />}
+            onClick={() => setShowStats(true)}
+          >
+            {t('itemBookings.statsButton')}
+          </Button>
+        )}
       </div>
+
+      {user && <BookingStatsDialog itemId={item.id} open={showStats} onOpenChange={setShowStats} />}
     </div>
   );
 };

@@ -402,7 +402,7 @@ const translations = {
     'common.submitting': 'Submitting...',
 
     // Booking
-    'booking.bookNow': 'Book Now',
+    'booking.bookNow': 'Book',
     'booking.createBooking': 'Create Booking Request',
     'booking.createBookingDescription': 'Submit a booking request for {itemName}',
     'booking.purchaseOffer': 'Your Purchase Offer',
@@ -1246,7 +1246,7 @@ const translations = {
     'common.submitting': 'Wird gesendet...',
 
     // Booking
-    'booking.bookNow': 'Jetzt buchen',
+    'booking.bookNow': 'Buchen',
     'booking.createBooking': 'Buchungsanfrage erstellen',
     'booking.createBookingDescription': 'Buchungsanfrage für {itemName} einreichen',
     'booking.purchaseOffer': 'Dein Kaufangebot',
