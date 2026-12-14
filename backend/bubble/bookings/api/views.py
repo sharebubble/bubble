@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
@@ -6,6 +7,7 @@ from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
+from djmoney.money import Money
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import filters, status, viewsets
@@ -205,7 +207,15 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
                     raise
 
         for index, part in enumerate(bookings):
-            message = _("Booking request created for {offer}").format(offer=part.offer)
+            # Without an offer, show a zero amount ("0,00 €") rather than "None".
+            offer_display = (
+                part.offer
+                if part.offer is not None
+                else Money(0, settings.DEFAULT_CURRENCY)
+            )
+            message = _("Booking request created for {offer}").format(
+                offer=offer_display
+            )
             if len(bookings) > 1:
                 message += " " + _(
                     "(part {index} of {count}: the booking crosses into a new "

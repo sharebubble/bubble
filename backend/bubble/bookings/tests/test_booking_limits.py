@@ -546,3 +546,25 @@ class BookingRulesFederationTests(TestCase):
         booking = self._offer("2030-06-01T08:00:00Z", "2030-06-03T08:00:00Z")
         assert booking.status == BookingStatus.REJECTED
         mock_reject.assert_called_once_with(booking)
+
+
+class BookingCreatedMessageTests(APITestCase):
+    def test_message_shows_zero_amount_without_offer(self):
+        group, _ = Group.objects.get_or_create(name=DefaultGroup.DEFAULT)
+        booker = UserFactory()
+        booker.groups.add(group)
+        item = ItemFactory(sales_type=SalesType.BORROW, price=None)
+        self.client.force_authenticate(user=booker)
+        resp = self.client.post(
+            "/api/bookings/",
+            {
+                "item": str(item.id),
+                "time_from": at(2030, 5, 1),
+                "time_to": at(2030, 5, 2),
+            },
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        message = Booking.objects.get(pk=resp.data["id"]).messages.get().message
+        assert "None" not in message
+        assert "0.00" in message
