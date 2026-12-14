@@ -1,10 +1,15 @@
 {% load i18n %}
 <details data-filter-title="{{ title }}" open>
   <summary>{% blocktranslate with filter_title=title %} By {{ filter_title }} {% endblocktranslate %}</summary>
-  <div style="padding: 4px 15px 8px 15px;">
+  <div class="autocomplete-list-filter">
     {{ spec.rendered_widget }}
   </div>
 </details>
+<style>
+  .autocomplete-list-filter {
+    padding: 4px 15px 8px 15px;
+  }
+</style>
 <script>
   // Apply the filter as soon as an option is picked (or cleared).
   document.addEventListener('DOMContentLoaded', function () {

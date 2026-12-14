@@ -19,7 +19,7 @@ class AutocompleteListFilter(admin.FieldListFilter):
 
     template = "admin/autocomplete_list_filter.html"
 
-    def __init__(self, field, request, params, model, model_admin, field_path):  # noqa: PLR0913, PLR0917
+    def __init__(self, field, request, params, model, model_admin, field_path):  # noqa: PLR0913
         self.lookup_kwarg = f"{field_path}__{field.target_field.name}__exact"
         self.lookup_kwarg_isnull = f"{field_path}__isnull"
         value = params.get(self.lookup_kwarg)
