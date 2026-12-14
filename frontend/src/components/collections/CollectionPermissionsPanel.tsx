@@ -1,4 +1,4 @@
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { useManageCollectionPermission, useCollectionPermissions } from '@/hooks/useCollections';
 import { type CollectionGrant } from '@/services/django';
 import { groupsList, usersList } from '@/services/django';
@@ -25,7 +25,7 @@ interface CollectionPermissionsPanelProps {
   ownerUsername?: string;
 }
 
-const ROLE_LABEL_KEY: Record<string, string> = {
+const ROLE_LABEL_KEY: Record<string, TranslationKey> = {
   view: 'collections.roleView',
   edit: 'collections.roleEdit',
   owner: 'collections.roleOwner',
@@ -165,7 +165,9 @@ export const CollectionPermissionsPanel = ({
                       </Table.Td>
                       <Table.Td className="font-medium">{grant.subject_name}</Table.Td>
                       <Table.Td c="dimmed">
-                        {t(ROLE_LABEL_KEY[grant.permission] ?? grant.permission)}
+                        {ROLE_LABEL_KEY[grant.permission]
+                          ? t(ROLE_LABEL_KEY[grant.permission])
+                          : grant.permission}
                       </Table.Td>
                       <Table.Td className="text-right">
                         <ActionIcon

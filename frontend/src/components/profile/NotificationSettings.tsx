@@ -3,7 +3,7 @@ import { useForm } from '@mantine/form';
 import { Check, Loader2 } from 'lucide-react';
 import React from 'react';
 import { PushNotificationSettings } from '@/components/profile/PushNotificationSettings';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import {
   useNotificationPreferences,
   useUpdateNotificationPreferences,
@@ -21,7 +21,7 @@ type Provider = 'rocketchat' | 'signal' | 'matrix' | 'email';
 // Only the writable boolean toggles — never the readonly availability/target fields.
 type ToggleField = `${Provider}_messages` | `${Provider}_new_item`;
 
-const PROVIDERS: { id: Provider; labelKey: string }[] = [
+const PROVIDERS: { id: Provider; labelKey: TranslationKey }[] = [
   { id: 'rocketchat', labelKey: 'profile.channelRocketchat' },
   { id: 'signal', labelKey: 'profile.channelSignal' },
   { id: 'matrix', labelKey: 'profile.channelMatrix' },

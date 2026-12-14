@@ -25,7 +25,7 @@ import { useItemCollections } from '@/hooks/useCollections';
 import { convertLineBreaks } from '@/lib/convertLineBreaks';
 import { formatPrice, getRentalPeriodSuffixKey } from '@/lib/currency';
 import { cn } from '@/lib/utils';
-import { getCategoryIcon } from '@/lib/categoryIcons';
+import { getCategoryIcon, getCategoryTranslationKey } from '@/lib/categoryIcons';
 import { ActionIcon, Badge, Button, Text, Tooltip } from '@mantine/core';
 import { modals } from '@mantine/modals';
 import { formatDistanceToNow } from 'date-fns';
@@ -237,14 +237,14 @@ const ItemDetail = () => {
           <BackButton />
           <div className="flex flex-wrap items-center gap-2">
             <Badge leftSection={createElement(getCategoryIcon(category), { size: 14 })}>
-              {t(`categories.${category}`)}
+              {t(getCategoryTranslationKey(category))}
             </Badge>
             <Badge variant="light" color="gray">
               {conditionLabel}
             </Badge>
             {item.status !== undefined && item.status !== null && (
               <Badge color={getStatusMantineColor(item.status)}>
-                {getStatusLabel(item.status) ? t(`status.${getStatusLabel(item.status)}`) : ''}
+                {getStatusLabel(item.status) ? t(getStatusLabel(item.status)!) : ''}
               </Badge>
             )}
             {sales_type && (

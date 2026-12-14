@@ -131,7 +131,7 @@ const ItemCardComponent = ({
           {/* Status badge (shows available/reserved/sold/...) */}
           {typeof status !== 'undefined' && status !== null ? (
             <Badge color={getStatusMantineColor(status)} size="sm" className="shadow-medium">
-              {getStatusLabel(status) ? t(`status.${getStatusLabel(status)}`) : ''}
+              {getStatusLabel(status) ? t(getStatusLabel(status)!) : ''}
             </Badge>
           ) : null}
         </div>

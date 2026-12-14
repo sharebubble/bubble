@@ -6,12 +6,13 @@
  * count as a full day.
  */
 
+import type { TranslationKey } from '@/contexts/LanguageContext';
 import type { RentalPeriod } from '@/lib/currency';
 import { BookingQuotaPeriodEnum } from '@/services/django';
 
 export const TOLERANCE_HOURS = 1 / 60;
 
-type Translate = (key: string, params?: Record<string, string | number>) => string;
+type Translate = (key: TranslationKey, params?: Record<string, string | number>) => string;
 
 /**
  * Human-readable duration in whole days and hours, e.g. "1 day 12 hours".
@@ -45,7 +46,7 @@ export const formatRentalDuration = (
 ): string => {
   let rest = Math.max(Math.round(hours), 0);
   const parts: string[] = [];
-  const push = (count: number, one: string, many: string) => {
+  const push = (count: number, one: TranslationKey, many: TranslationKey) => {
     if (count) parts.push(`${count} ${count === 1 ? t(one) : t(many)}`);
   };
   if (rentalPeriod === 'w') {

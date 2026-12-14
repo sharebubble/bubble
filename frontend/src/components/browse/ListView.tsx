@@ -5,7 +5,7 @@ import {
   getStatusMantineColor,
 } from '@/components/items/status';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { getCategoryIcon } from '@/lib/categoryIcons';
+import { getCategoryIcon, getCategoryTranslationKey } from '@/lib/categoryIcons';
 import { formatPrice, getRentalPeriodSuffixKey } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 import { type ItemList, type SalesTypeEnum, type Status7D3Enum } from '@/services/django';
@@ -73,7 +73,7 @@ export const ListView = ({ items }: ListViewProps) => {
                 </Table.Td>
                 <Table.Td>
                   <Badge variant="outline" color="gray" size="sm">
-                    {t(`categories.${item.category}`)}
+                    {t(getCategoryTranslationKey(item.category))}
                   </Badge>
                 </Table.Td>
                 <Table.Td>
@@ -87,7 +87,7 @@ export const ListView = ({ items }: ListViewProps) => {
                   {typeof item.status !== 'undefined' && item.status !== null && (
                     <Badge color={getStatusMantineColor(item.status as Status7D3Enum)} size="sm">
                       {getStatusLabel(item.status as Status7D3Enum)
-                        ? t(`status.${getStatusLabel(item.status as Status7D3Enum)}`)
+                        ? t(getStatusLabel(item.status as Status7D3Enum)!)
                         : ''}
                     </Badge>
                   )}

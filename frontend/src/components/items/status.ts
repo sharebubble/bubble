@@ -1,12 +1,16 @@
 import { SalesTypeEnum, Status7D3Enum } from '@/services/django';
 
-export const statusLabels: Record<Status7D3Enum, string> = {
-  0: 'draft',
-  2: 'available',
-  3: 'reserved',
-  4: 'rented',
-  5: 'sold',
-  6: 'archived',
+export type StatusLabel = 'draft' | 'available' | 'reserved' | 'rented' | 'sold' | 'archived';
+
+export type StatusTranslationKey = `status.${StatusLabel}`;
+
+export const statusLabels: Record<Status7D3Enum, StatusTranslationKey> = {
+  0: 'status.draft',
+  2: 'status.available',
+  3: 'status.reserved',
+  4: 'status.rented',
+  5: 'status.sold',
+  6: 'status.archived',
 };
 
 // Mantine color names for Badge/indicator `color` props.

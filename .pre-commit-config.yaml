@@ -53,6 +53,15 @@ repos:
       # - id: djlint-reformat-django
       - id: djlint-django
 
+  - repo: local
+    hooks:
+      - id: check-translations
+        name: check translations
+        language: system
+        entry: python3 scripts/check_translations.py
+        pass_filenames: false
+        files: '^(backend/(locale|bubble|config)/|frontend/src/|scripts/check_translations.py)'
+
 # sets up .pre-commit-ci.yaml to ensure pre-commit dependencies stay up to date
 ci:
   autoupdate_schedule: weekly

@@ -1,4 +1,4 @@
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAuth } from '@/hooks/useAuth';
 import { useInstallPrompt } from '@/hooks/useInstallPrompt';
@@ -32,7 +32,7 @@ import { Fragment } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface HubEntry {
-  labelKey: string;
+  labelKey: TranslationKey;
   icon: LucideIcon;
   to: string;
 }

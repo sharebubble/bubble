@@ -1,7 +1,7 @@
 import { BackButton } from '@/components/layout/BackButton';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useDeleteItem, useMyItems, useUpdateItemStatus } from '@/hooks/useMyItems';
-import { getCategoryIcon } from '@/lib/categoryIcons';
+import { getCategoryIcon, getCategoryTranslationKey } from '@/lib/categoryIcons';
 import { convertLineBreaks } from '@/lib/convertLineBreaks';
 import { formatPrice, getRentalPeriodSuffixKey } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
@@ -357,7 +357,7 @@ const MyItems = () => {
                       <Table.Td>
                         <div className="flex flex-wrap items-center gap-1">
                           <Badge variant="outline" color="gray" size="sm">
-                            {t(`categories.${item.category}`)}
+                            {t(getCategoryTranslationKey(item.category))}
                           </Badge>
                           {item.sales_type && (
                             <Badge
@@ -444,7 +444,7 @@ const MyItems = () => {
                       {getStatusText(item.status)}
                     </Badge>
                     <Badge variant="outline" color="gray" size="sm">
-                      {t(`categories.${item.category}`)}
+                      {t(getCategoryTranslationKey(item.category))}
                     </Badge>
                   </div>
                 </div>

@@ -1,5 +1,7 @@
 // Currency utility functions
 
+import type { TranslationKey } from '@/contexts/LanguageContext';
+
 /**
  * Rental period values as used by the backend (`Item.rental_period`).
  * `h` = hourly, `d` = daily, `w` = weekly.
@@ -12,7 +14,7 @@ export type RentalPeriod = 'h' | 'd' | 'w' | string | null | undefined;
  * @param rentalPeriod - The `rental_period` value from an item (`'h' | 'd' | 'w' | '' | null | undefined`)
  * @returns Translation key (e.g. 'time.perHour', 'time.perDay', 'time.perWeek')
  */
-export function getRentalPeriodSuffixKey(rentalPeriod: RentalPeriod): string {
+export function getRentalPeriodSuffixKey(rentalPeriod: RentalPeriod): TranslationKey {
   switch (rentalPeriod) {
     case 'd':
       return 'time.perDay';

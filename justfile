@@ -37,6 +37,10 @@ logs *args:
 manage +args:
     @docker compose run --rm backend python ./manage.py {{args}}
 
+# translations: Update translation catalogues without keeping obsolete entries.
+translations:
+    @docker compose run --rm backend python ./manage.py makemessages --all --no-location --no-obsolete
+
 # manage: Executes `manage.py` command.
 run +args:
     @docker compose run --rm backend {{args}}

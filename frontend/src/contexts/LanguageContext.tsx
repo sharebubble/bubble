@@ -9,7 +9,7 @@ interface LanguageContextType {
   /** Apply a language coming from an external source (e.g. profile API)
    *  without triggering a save-back. */
   syncLanguage: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -389,6 +389,7 @@ const translations = {
     'imageManager.invalidTypeDescription': 'Please select only image files',
     'imageManager.fileTooLargeTitle': 'File too large',
     'imageManager.fileTooLargeDescription': 'Images must be smaller than 20MB',
+    'imageManager.delete': 'Delete',
     'imageManager.deleteSuccessTitle': 'Success',
     'imageManager.deleteSuccessDescription': 'Image deleted successfully',
     'imageManager.deleteErrorTitle': 'Error',
@@ -412,6 +413,7 @@ const translations = {
     'common.next': 'Next',
     'common.previous': 'Previous',
     'common.submitting': 'Submitting...',
+    'common.open': 'Open',
 
     // Booking
     'booking.bookNow': 'Book',
@@ -1246,6 +1248,7 @@ const translations = {
     'imageManager.invalidTypeDescription': 'Bitte wähle nur Bilddateien aus',
     'imageManager.fileTooLargeTitle': 'Datei zu groß',
     'imageManager.fileTooLargeDescription': 'Bilder müssen kleiner als 20MB sein',
+    'imageManager.delete': 'Löschen',
     'imageManager.deleteSuccessTitle': 'Erfolg',
     'imageManager.deleteSuccessDescription': 'Bild erfolgreich gelöscht',
     'imageManager.deleteErrorTitle': 'Fehler',
@@ -1269,6 +1272,7 @@ const translations = {
     'common.next': 'Weiter',
     'common.previous': 'Zurück',
     'common.submitting': 'Wird gesendet...',
+    'common.open': 'Öffnen',
 
     // Booking
     'booking.bookNow': 'Buchen',
@@ -1727,7 +1731,20 @@ const translations = {
     'share.copied': 'Link in die Zwischenablage kopiert',
     'share.failed': 'Link konnte nicht kopiert werden',
   },
-};
+} as const;
+
+export type TranslationKey = keyof typeof translations.en;
+
+// Compile-time guard: the German dictionary must contain exactly the same keys
+// as the English one, so a missing translation fails `tsc` instead of falling
+// back to the raw key at runtime.
+type MissingGermanKeys = Exclude<TranslationKey, keyof typeof translations.de>;
+type ExtraGermanKeys = Exclude<keyof typeof translations.de, TranslationKey>;
+const _translationsComplete: MissingGermanKeys extends never
+  ? ExtraGermanKeys extends never
+    ? true
+    : never
+  : never = true;
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>(() => {
@@ -1761,8 +1778,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const t = useCallback(
-    (key: string, params?: Record<string, string | number>): string => {
-      let value = translations[language][key as keyof (typeof translations)['en']] || key;
+    (key: TranslationKey, params?: Record<string, string | number>): string => {
+      let value: string = translations[language][key];
       if (params) {
         for (const [k, v] of Object.entries(params)) {
           value = value.replace(new RegExp(`{{${k}}}`, 'g'), String(v));
