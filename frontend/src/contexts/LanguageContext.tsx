@@ -305,6 +305,7 @@ const translations = {
     'bookingRules.quotaOpenEndConflict':
       'Not available while open-ended rentals are allowed: every booking needs an end date to be counted.',
     'bookingRules.period': 'Per',
+    'bookingRules.per': 'per',
     'bookingRules.period.year': 'Year',
     'bookingRules.period.month': 'Month',
     'bookingRules.shortNotice': 'Short-notice bookings are free',
@@ -1147,6 +1148,7 @@ const translations = {
     'bookingRules.quotaOpenEndConflict':
       'Nicht verfügbar, solange offene Mieten erlaubt sind: Jede Buchung braucht ein Enddatum, damit sie gezählt werden kann.',
     'bookingRules.period': 'Pro',
+    'bookingRules.per': 'pro',
     'bookingRules.period.year': 'Jahr',
     'bookingRules.period.month': 'Monat',
     'bookingRules.shortNotice': 'Kurzfristige Buchungen sind frei',

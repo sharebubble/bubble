@@ -6,6 +6,8 @@
  * count as a full day.
  */
 
+import { BookingQuotaPeriodEnum } from '@/services/django';
+
 export const TOLERANCE_HOURS = 1 / 60;
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -35,3 +37,45 @@ export const chargedHours = (hours: number): number => Math.max(hours - TOLERANC
 
 export const isShorterThanMinimum = (hours: number, minHours: number | null | undefined) =>
   !!minHours && hours < minHours - TOLERANCE_HOURS;
+
+/** Form values of the booking rules, in whole hours ('' = not set). */
+export type BookingRulesFormData = {
+  min_booking_hours: number | '';
+  booking_quota_hours: number | '';
+  booking_quota_period: BookingQuotaPeriodEnum;
+  booking_quota_short_notice_hours: number | '';
+  rental_open_end: boolean;
+  /** The item's rental period ('h', 'd', 'w'); sets the default unit. */
+  rental_period?: string;
+};
+
+export const EMPTY_BOOKING_RULES = {
+  min_booking_hours: '' as const,
+  booking_quota_hours: '' as const,
+  booking_quota_period: 'year' as BookingQuotaPeriodEnum,
+  booking_quota_short_notice_hours: '' as const,
+};
+
+/** Map item API values (null = not set) to form values. */
+export const bookingRulesFromItem = (item: {
+  min_booking_hours?: number | null;
+  booking_quota_hours?: number | null;
+  booking_quota_period?: BookingQuotaPeriodEnum;
+  booking_quota_short_notice_hours?: number | null;
+}): Omit<BookingRulesFormData, 'rental_open_end' | 'rental_period'> => ({
+  min_booking_hours: item.min_booking_hours ?? '',
+  booking_quota_hours: item.booking_quota_hours ?? '',
+  booking_quota_period: item.booking_quota_period ?? 'year',
+  booking_quota_short_notice_hours: item.booking_quota_short_notice_hours ?? '',
+});
+
+/** Map form values to the item API payload (null = not set). */
+export const bookingRulesPayload = (formData: Partial<BookingRulesFormData>) => ({
+  min_booking_hours: formData.min_booking_hours === '' ? null : formData.min_booking_hours,
+  booking_quota_hours: formData.booking_quota_hours === '' ? null : formData.booking_quota_hours,
+  booking_quota_period: formData.booking_quota_period,
+  booking_quota_short_notice_hours:
+    formData.booking_quota_short_notice_hours === ''
+      ? null
+      : formData.booking_quota_short_notice_hours,
+});

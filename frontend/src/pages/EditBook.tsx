@@ -1,4 +1,4 @@
-import { bookingRulesPayload } from '@/components/items/BookingRulesFields';
+import { bookingRulesPayload } from '@/lib/bookingRules';
 import { BarcodeScanner } from '@/components/items/BarcodeScanner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';

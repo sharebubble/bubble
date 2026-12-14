@@ -56,12 +56,8 @@ import {
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useFieldAutoSave } from '@/hooks/useFieldAutoSave';
-import {
-  BookingRulesFields,
-  bookingRulesFromItem,
-  bookingRulesPayload,
-  EMPTY_BOOKING_RULES,
-} from '@/components/items/BookingRulesFields';
+import { BookingRulesFields } from '@/components/items/BookingRulesFields';
+import { bookingRulesFromItem, bookingRulesPayload, EMPTY_BOOKING_RULES } from '@/lib/bookingRules';
 
 export type EditItemFormData = {
   name: string;
