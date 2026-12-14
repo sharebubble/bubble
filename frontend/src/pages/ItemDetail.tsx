@@ -231,17 +231,51 @@ const ItemDetail = () => {
 
   return (
     <div className="container mx-auto max-w-4xl px-4 py-8">
-      <div className="mb-4 flex items-center justify-between gap-2">
+      <div className="mb-4 flex items-start justify-between gap-2">
         <BackButton />
-        <div className="flex items-center gap-2">
-          {/* Favorites are per user, so the heart is only offered once signed in. */}
-          {user && itemUuid && <FavoriteButton itemId={itemUuid} />}
-          {user && itemUuid && (
-            <AddToCollectionPopover itemId={itemUuid} iconOnly iconSize="lg" iconVariant="light" />
+        <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-2">
+            {/* Favorites are per user, so the heart is only offered once signed in. */}
+            {user && itemUuid && <FavoriteButton itemId={itemUuid} />}
+            {user && itemUuid && (
+              <AddToCollectionPopover
+                itemId={itemUuid}
+                iconOnly
+                iconSize="lg"
+                iconVariant="light"
+              />
+            )}
+            <ShareButton url={shareUrl} title={name} text={description || undefined} />
+            {/* Calendar subscription — any logged-in user, bookable items only */}
+            {user && isRental && itemUuid && <CalendarSubscribeButton kind="item" id={itemUuid} />}
+          </div>
+          {/* Owner actions, below the item icons */}
+          {isOwner && (
+            <div className="flex items-center gap-2">
+              <Tooltip label={t('common.edit')}>
+                <ActionIcon
+                  component={Link}
+                  to={category === 'books' ? `/edit-book/${item.id}` : `/edit-item/${item.id}`}
+                  variant="outline"
+                  size="lg"
+                  aria-label={t('common.edit')}
+                >
+                  <Edit3 size={16} />
+                </ActionIcon>
+              </Tooltip>
+              <Tooltip label={t('common.delete')}>
+                <ActionIcon
+                  variant="filled"
+                  color="red"
+                  size="lg"
+                  onClick={openDeleteConfirm}
+                  aria-label={t('common.delete')}
+                >
+                  <Trash2 size={16} />
+                </ActionIcon>
+              </Tooltip>
+            </div>
           )}
-          <ShareButton url={shareUrl} title={name} text={description || undefined} />
-          {/* Calendar subscription — any logged-in user, bookable items only */}
-          {user && isRental && itemUuid && <CalendarSubscribeButton kind="item" id={itemUuid} />}
         </div>
       </div>
 
@@ -378,44 +412,24 @@ const ItemDetail = () => {
             </div>
           )}
 
-          {/* Action buttons */}
-          {isOwner && (
+          {/* Quick-rent QR code for the owner */}
+          {isOwner && supportsQuickRent && (
             <div className="flex flex-wrap items-center gap-2 pt-2">
-              <ActionIcon
-                component={Link}
-                to={category === 'books' ? `/edit-book/${item.id}` : `/edit-item/${item.id}`}
-                variant="outline"
-                size="lg"
-                aria-label={t('common.edit')}
-              >
-                <Edit3 size={16} />
-              </ActionIcon>
-              <ActionIcon
-                variant="filled"
-                color="red"
-                size="lg"
-                onClick={openDeleteConfirm}
-                aria-label={t('common.delete')}
-              >
-                <Trash2 size={16} />
-              </ActionIcon>
-              {supportsQuickRent && (
-                <Tooltip label={t('quickRent.downloadPdfTooltip')} multiline w={240}>
-                  <Button
-                    variant="outline"
-                    leftSection={<QrCode size={16} />}
-                    loading={downloadQuickRentPdf.isPending}
-                    onClick={() =>
-                      downloadQuickRentPdf.mutate({
-                        itemId: item.id,
-                        fileName: `quick-rent-${item.slug || item.id}.pdf`,
-                      })
-                    }
-                  >
-                    {t('quickRent.downloadPdf')}
-                  </Button>
-                </Tooltip>
-              )}
+              <Tooltip label={t('quickRent.downloadPdfTooltip')} multiline w={240}>
+                <Button
+                  variant="outline"
+                  leftSection={<QrCode size={16} />}
+                  loading={downloadQuickRentPdf.isPending}
+                  onClick={() =>
+                    downloadQuickRentPdf.mutate({
+                      itemId: item.id,
+                      fileName: `quick-rent-${item.slug || item.id}.pdf`,
+                    })
+                  }
+                >
+                  {t('quickRent.downloadPdf')}
+                </Button>
+              </Tooltip>
             </div>
           )}
 
