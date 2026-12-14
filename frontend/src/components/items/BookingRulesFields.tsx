@@ -1,7 +1,7 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { FieldStates } from '@/hooks/useFieldAutoSave';
 import { type BookingRulesFormData } from '@/lib/bookingRules';
-import { Group, Input, NumberInput, SegmentedControl, Select, Text } from '@mantine/core';
+import { Group, Input, NumberInput, Select, Text } from '@mantine/core';
 import { Check, Loader2 } from 'lucide-react';
 import { ReactNode, useState } from 'react';
 
@@ -46,7 +46,7 @@ const unitForRentalPeriod = (rentalPeriod?: string): Unit =>
 const toCommitted = (hours: number | '') => (hours === '' || hours === 0 ? null : hours);
 
 /**
- * Compact number input with an hours / days unit switch; the value is kept in
+ * Compact number input with an hours / days unit select; the value is kept in
  * hours. Switching the unit keeps the typed number ("1" stays 1, now in days).
  */
 const DurationInput = ({
@@ -125,15 +125,18 @@ const DurationInput = ({
           rightSection={statusSection(id, fieldStates)}
           error={state?.status === 'error'}
         />
-        <SegmentedControl
+        <Select
           aria-label={t('bookingRules.unit')}
-          size="sm"
+          w={110}
           value={unit}
-          onChange={next => changeUnit(next as Unit)}
+          onChange={next => {
+            if (next) changeUnit(next as Unit);
+          }}
           data={[
             { value: 'hours', label: t('time.hours') },
             { value: 'days', label: t('time.days') },
           ]}
+          allowDeselect={false}
           disabled={disabled}
         />
         {children}
