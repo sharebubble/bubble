@@ -1,3 +1,4 @@
+import { bookingRulesPayload } from '@/lib/bookingRules';
 import { BarcodeScanner } from '@/components/items/BarcodeScanner';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
@@ -239,6 +240,9 @@ const EditBook = () => {
       formData.sales_type !== 'rent' && formData.sales_type !== 'borrow'
         ? undefined
         : formData.rental_open_end,
+    ...(formData.sales_type === 'rent' || formData.sales_type === 'borrow'
+      ? bookingRulesPayload(formData)
+      : {}),
     isbn_write: (formData.isbn as string) || undefined,
     year_write: (formData.year as string) === '' ? null : parseInt(formData.year as string),
     topic_write: (formData.topic as string) || undefined,

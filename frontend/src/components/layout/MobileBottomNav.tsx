@@ -1,4 +1,4 @@
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { useUnreadMessages } from '@/hooks/useMessages';
 import { ACCOUNT_PATH, BROWSE_PATH } from '@/lib/routes';
@@ -15,7 +15,7 @@ const INACTIVE_COLOR = 'light-dark(var(--mantine-color-gray-7), var(--mantine-co
 const ACTIVE_COLOR = 'light-dark(var(--mantine-color-green-6), var(--mantine-color-green-4))';
 
 interface NavItem {
-  key: string;
+  key: TranslationKey;
   icon: LucideIcon;
   to: string;
   isActive: (pathname: string) => boolean;

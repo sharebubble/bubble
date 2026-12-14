@@ -79,6 +79,11 @@ class RentalPeriodType(models.TextChoices):
     WEEKLY = "w", _("Weekly")
 
 
+class BookingQuotaPeriod(models.TextChoices):
+    YEAR = "year", _("Per year")
+    MONTH = "month", _("Per month")
+
+
 class VisibilityType(models.IntegerChoices):
     PUBLIC = 0, _("Public")
     AUTHENTICATED = 1, _("Authenticated")
@@ -287,6 +292,39 @@ class Item(models.Model):
     rental_open_end = models.BooleanField(
         default=False,
         help_text=_("Allow open-ended rentals without a return date"),
+    )
+
+    # Booking rules (only applied to rent / borrow items, see
+    # ``bubble.bookings.limits``). All durations are whole hours.
+    booking_quota_hours = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        help_text=_(
+            "Maximum number of hours one person may book this item per period "
+            "(e.g. 96 for 4 days). Leave blank for no limit."
+        ),
+    )
+    booking_quota_period = models.CharField(
+        max_length=5,
+        choices=BookingQuotaPeriod,
+        default=BookingQuotaPeriod.YEAR,
+        help_text=_("Period the booking limit applies to (calendar year or month)."),
+    )
+    booking_quota_short_notice_hours = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        help_text=_(
+            "Bookings made at most this many hours before they start do not "
+            "count towards the booking limit. Leave blank to count every booking."
+        ),
+    )
+    min_booking_hours = models.PositiveIntegerField(
+        blank=True,
+        null=True,
+        help_text=_(
+            "Minimum duration of a booking in hours (e.g. 24 for a guest room). "
+            "Leave blank for no minimum."
+        ),
     )
 
     payment_enabled = models.BooleanField(

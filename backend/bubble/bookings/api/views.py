@@ -1,9 +1,15 @@
+from django.conf import settings
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
 from django.db.models.functions import Coalesce
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext_lazy as _
 from django_filters.rest_framework import DjangoFilterBackend
-from drf_spectacular.utils import extend_schema
+from djmoney.money import Money
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import filters, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
@@ -17,13 +23,21 @@ from rest_framework.response import Response
 from bubble.bookings.api.filters import BookingFilter, MessageFilter
 from bubble.bookings.api.serializers import (
     BookingListSerializer,
+    BookingQuotaSerializer,
     BookingSerializer,
     MessageSerializer,
+)
+from bubble.bookings.limits import (
+    has_quota,
+    is_short_notice,
+    quota_status,
+    rules_apply,
+    split_offer,
 )
 from bubble.bookings.models import Booking, BookingStatus, Message
 from bubble.bookings.quick_rent import end_booking_now, is_open_ended_running
 from bubble.core.api.pagination import SelectablePageSizePagination
-from bubble.items.models import ItemStatus, SalesType
+from bubble.items.models import Item, ItemStatus, SalesType
 
 
 def _overlapping_booking_error(exc: IntegrityError) -> ValidationError | None:
@@ -133,40 +147,94 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
         or sales — regardless of whether an offer was given. Offers below the
         calculated rental price stay PENDING so the owner can review the custom
         offer, even on self-service items.
+
+        A booking that crosses into a new booking-limit period is split into
+        one booking per period (see ``bubble.bookings.limits``). The parts
+        share the offer in proportion to their length and are confirmed or
+        left pending together.
+
+        A booking beyond the booker's booking limit is never auto-confirmed,
+        not even for owners: it waits for an owner or co-owner to approve it.
         """
         item = serializer.validated_data.get("item")
         offer = serializer.validated_data.get("offer")
+        plan = getattr(serializer, "booking_plan", None)
+        pieces = plan.pieces if plan is not None else []
 
         # Owner/co-owner bookings are always auto-confirmed regardless of offer.
         is_owner = item and self.request.user.has_perm("change_item", item)
 
-        serializer.save(user=self.request.user)
-
+        offers = split_offer(offer, pieces) if pieces else [offer]
+        serializer.save(user=self.request.user, offer=offers[0])
         booking = serializer.instance
 
-        rental_price = booking.rental_price
+        bookings = [booking]
+        for (piece_from, piece_to), piece_offer in zip(
+            pieces[1:], offers[1:], strict=True
+        ):
+            bookings.append(
+                Booking.objects.create(
+                    item=booking.item,
+                    user=booking.user,
+                    status=booking.status,
+                    time_from=piece_from,
+                    time_to=piece_to,
+                    offer=piece_offer,
+                    booked_for=booking.booked_for,
+                    counts_toward_quota=booking.counts_toward_quota,
+                    exceeds_quota=booking.exceeds_quota,
+                    split_from=booking,
+                )
+            )
+
+        # Judge the offer against the price of the whole stay.
+        rental_price = Booking(
+            item=booking.item,
+            time_from=booking.time_from,
+            time_to=bookings[-1].time_to,
+        ).rental_price
         self_service_auto_confirm = (
             item
             and item.rental_self_service
             and (rental_price is None or (offer is not None and offer >= rental_price))
         )
 
-        if is_owner or self_service_auto_confirm:
-            booking.status = BookingStatus.CONFIRMED
-            try:
-                booking.save(update_fields=["status"])
-            except IntegrityError as exc:
-                error = _overlapping_booking_error(exc)
-                if error is not None:
-                    raise error from exc
-                raise
+        if (is_owner or self_service_auto_confirm) and not booking.exceeds_quota:
+            for part in bookings:
+                part.status = BookingStatus.CONFIRMED
+                try:
+                    part.save(update_fields=["status"])
+                except IntegrityError as exc:
+                    error = _overlapping_booking_error(exc)
+                    if error is not None:
+                        raise error from exc
+                    raise
 
-        message = _("Booking request created for {offer}").format(offer=booking.offer)
-        Message.objects.create(
-            booking=booking, sender=self.request.user, message=message
-        )
+        for index, part in enumerate(bookings):
+            # Without an offer, show a zero amount ("0,00 €") rather than "None".
+            offer_display = (
+                part.offer
+                if part.offer is not None
+                else Money(0, settings.DEFAULT_CURRENCY)
+            )
+            message = _("Booking request created for {offer}").format(
+                offer=offer_display
+            )
+            if len(bookings) > 1:
+                message += " " + _(
+                    "(part {index} of {count}: the booking crosses into a new "
+                    "booking-limit period and was split)"
+                ).format(index=index + 1, count=len(bookings))
+            Message.objects.create(
+                booking=part, sender=self.request.user, message=message
+            )
+            if plan is not None and plan.exceeds_quota:
+                Message.objects.create(
+                    booking=part, sender=self.request.user, message=plan.quota_note
+                )
 
     def perform_update(self, serializer):
+        previous_status = serializer.instance.status
         try:
             super().perform_update(serializer)
         except IntegrityError as exc:
@@ -193,6 +261,114 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
         Message.objects.create(
             booking=booking, sender=self.request.user, message=message
         )
+        plan = getattr(serializer, "booking_plan", None)
+        if plan is not None and plan.exceeds_quota:
+            Message.objects.create(
+                booking=booking, sender=self.request.user, message=plan.quota_note
+            )
+
+        if booking.status != previous_status:
+            self._propagate_status_to_split_parts(booking, previous_status)
+
+    @extend_schema(
+        parameters=[
+            OpenApiParameter("item", OpenApiTypes.UUID, required=True),
+            OpenApiParameter(
+                "at",
+                OpenApiTypes.DATETIME,
+                required=False,
+                description="Report usage for the period containing this moment "
+                "(default: now), e.g. the start of the booking being planned.",
+            ),
+        ],
+        responses=BookingQuotaSerializer,
+    )
+    @action(detail=False, methods=["get"])
+    def quota(self, request):
+        """The item's booking rules and the user's usage of its booking limit."""
+        try:
+            item = Item.objects.visible_to(request.user).get(
+                pk=request.query_params.get("item")
+            )
+        except (Item.DoesNotExist, ValueError, ValidationError, DjangoValidationError):
+            raise ValidationError({"item": [_("Unknown item.")]}) from None
+
+        at = timezone.now()
+        raw_at = request.query_params.get("at")
+        if raw_at:
+            parsed = parse_datetime(raw_at)
+            if parsed is None:
+                raise ValidationError({"at": [_("Invalid date/time.")]})
+            at = parsed if timezone.is_aware(parsed) else timezone.make_aware(parsed)
+
+        quota = quota_status(item, user=request.user, at=at)
+        data = {
+            "item": item.pk,
+            "min_booking_hours": item.min_booking_hours if rules_apply(item) else None,
+            "limit_hours": item.booking_quota_hours if has_quota(item) else None,
+            "period": quota.period if quota else None,
+            "period_start": quota.period_start if quota else None,
+            "period_end": quota.period_end if quota else None,
+            "used_hours": quota.used.total_seconds() / 3600 if quota else None,
+            "remaining_hours": quota.remaining.total_seconds() / 3600
+            if quota
+            else None,
+            "short_notice_hours": item.booking_quota_short_notice_hours
+            if quota
+            else None,
+            "counts_toward_quota": bool(quota)
+            and not is_short_notice(item, at, timezone.now()),
+        }
+        return Response(BookingQuotaSerializer(data).data)
+
+    # Status changes that carry over to the other parts of a split booking.
+    SPLIT_PROPAGATED_STATUSES = (
+        BookingStatus.CONFIRMED,
+        BookingStatus.REJECTED,
+        BookingStatus.CANCELLED,
+    )
+
+    def _propagate_status_to_split_parts(self, booking, previous_status):
+        """Apply a confirm / reject / cancel to the booking's other parts.
+
+        A booking split at a period boundary is still one stay for the people
+        involved: confirming, rejecting or cancelling one part does the same to
+        the parts that were in the same state. Parts that have already ended
+        are not cancelled after the fact.
+        """
+        if booking.status not in self.SPLIT_PROPAGATED_STATUSES:
+            return
+        root_id = booking.split_from_id or booking.pk
+        siblings = (
+            Booking.objects.filter(Q(pk=root_id) | Q(split_from_id=root_id))
+            .exclude(pk=booking.pk)
+            .filter(status=previous_status)
+        )
+        if booking.status == BookingStatus.CANCELLED:
+            siblings = siblings.filter(
+                Q(status=BookingStatus.PENDING)
+                | Q(time_to__isnull=True)
+                | Q(time_to__gt=timezone.now())
+            )
+        for part in siblings:
+            part.status = booking.status
+            if booking.status == BookingStatus.CONFIRMED:
+                part.accepted_by = booking.accepted_by
+            try:
+                with transaction.atomic():
+                    part.save(update_fields=["status", "accepted_by", "updated_at"])
+            except IntegrityError as exc:
+                error = _overlapping_booking_error(exc)
+                if error is not None:
+                    raise error from exc
+                raise
+            Message.objects.create(
+                booking=part,
+                sender=self.request.user,
+                message=_("Booking status updated to {status}").format(
+                    status=part.get_status_display()
+                ),
+            )
 
     # --- Fulfillment: confirm the physical exchange of the item ---------------
 

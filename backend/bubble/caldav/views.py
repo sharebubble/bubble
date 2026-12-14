@@ -7,7 +7,7 @@ the non-guessable secret embedded in the URL, so there is no session/CSRF.
 import re
 from xml.sax.saxutils import escape as xml_escape
 
-from django.db import IntegrityError
+from django.db import IntegrityError, transaction
 from django.http import (
     Http404,
     HttpResponse,
@@ -22,6 +22,7 @@ from django.utils.text import slugify
 from django.views import View
 from django.views.decorators.csrf import csrf_exempt
 
+from bubble.bookings.limits import BookingRuleError, plan_booking
 from bubble.bookings.models import Booking, BookingStatus, Message
 
 from . import feeds
@@ -301,15 +302,21 @@ class CalDAVView(View):
                 status=409,
             )
 
-        booking = Booking(
-            item=self.item,
-            user=self.user,
-            time_from=event.dtstart,
-            time_to=event.dtend,
-            status=BookingStatus.PENDING,
-        )
         try:
-            booking.save()
+            with transaction.atomic():
+                plan = self._plan(event)
+                booking = Booking(
+                    item=self.item,
+                    user=self.user,
+                    time_from=event.dtstart,
+                    time_to=event.dtend,
+                    status=BookingStatus.PENDING,
+                    counts_toward_quota=plan.counts_toward_quota,
+                    exceeds_quota=plan.exceeds_quota,
+                )
+                booking.save()
+        except BookingRuleError as exc:
+            return HttpResponseForbidden(exc.message)
         except IntegrityError:
             return HttpResponse(status=409)
 
@@ -326,10 +333,29 @@ class CalDAVView(View):
             sender=self.user,
             message="Booking request created via calendar.",
         )
+        if plan.exceeds_quota:
+            Message.objects.create(
+                booking=booking, sender=self.user, message=plan.quota_note
+            )
         resp = HttpResponse(status=201)
         resp["ETag"] = _etag(booking)
         resp["Location"] = self._event_path(self.item_id, self.resource)
         return resp
+
+    def _plan(self, event, instance=None):
+        """Check the event against the item's booking rules.
+
+        A calendar event maps to exactly one booking, so a booking that would
+        have to be split at a booking-limit period boundary is refused.
+        """
+        return plan_booking(
+            self.item,
+            event.dtstart,
+            event.dtend,
+            user=self.user,
+            instance=instance,
+            allow_split=False,
+        )
 
     def _update_booking(self, booking: Booking, event):
         # Only the booker may modify their own request, and only while it is
@@ -338,9 +364,24 @@ class CalDAVView(View):
             return HttpResponseForbidden("Not your booking")
         if booking.status != BookingStatus.PENDING:
             return HttpResponseForbidden("Booking can no longer be changed")
-        booking.time_from = event.dtstart
-        booking.time_to = event.dtend
-        booking.save(update_fields=["time_from", "time_to", "updated_at"])
+        try:
+            with transaction.atomic():
+                plan = self._plan(event, instance=booking)
+                booking.time_from = event.dtstart
+                booking.time_to = event.dtend
+                booking.counts_toward_quota = plan.counts_toward_quota
+                booking.exceeds_quota = plan.exceeds_quota
+                booking.save(
+                    update_fields=[
+                        "time_from",
+                        "time_to",
+                        "counts_toward_quota",
+                        "exceeds_quota",
+                        "updated_at",
+                    ]
+                )
+        except BookingRuleError as exc:
+            return HttpResponseForbidden(exc.message)
         resp = HttpResponse(status=204)
         resp["ETag"] = _etag(booking)
         return resp

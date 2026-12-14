@@ -27,7 +27,7 @@ class ItemAdmin(GuardedModelAdminMixin, SimpleHistoryAdmin):
         "created_at",
     )
     list_filter = ("condition", "category", "created_at")
-    search_fields = ("name", "description", "user__username", "category__name")
+    search_fields = ("name", "description", "user__username", "category")
     ordering = ("-created_at",)
     autocomplete_fields = ("user",)
     readonly_fields = ("created_at", "updated_at", "publish_notification_sent")
@@ -68,6 +68,17 @@ class ItemAdmin(GuardedModelAdminMixin, SimpleHistoryAdmin):
                     "rental_period",
                     "rental_self_service",
                     "rental_open_end",
+                ),
+            },
+        ),
+        (
+            _("Booking Rules"),
+            {
+                "fields": (
+                    "min_booking_hours",
+                    "booking_quota_hours",
+                    "booking_quota_period",
+                    "booking_quota_short_notice_hours",
                 ),
             },
         ),

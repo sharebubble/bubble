@@ -9,7 +9,7 @@ interface LanguageContextType {
   /** Apply a language coming from an external source (e.g. profile API)
    *  without triggering a save-back. */
   syncLanguage: (lang: Language) => void;
-  t: (key: string, params?: Record<string, string | number>) => string;
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -288,6 +288,61 @@ const translations = {
     // Time
     'time.hour': 'hour',
     'time.hours': 'hours',
+    'time.day': 'day',
+    'time.days': 'days',
+    'time.week': 'week',
+    'time.weeks': 'weeks',
+
+    // Booking rules (minimum duration, booking limit)
+    'bookingRules.title': 'Booking rules',
+    'bookingRules.description':
+      'Optional rules for bookings of this item. They apply to everyone, including you and co-owners.',
+    'bookingRules.unit': 'Unit',
+    'bookingRules.minDuration': 'Minimum booking duration',
+    'bookingRules.minDurationHint':
+      'E.g. 1 day for a guest room. A booking until 23:59 counts as a full day.',
+    'bookingRules.quota': 'Booking limit per person',
+    'bookingRules.quotaHint':
+      'How long one person may book this item per period when booking in advance. Leave empty for no limit.',
+    'bookingRules.quotaOpenEndConflict':
+      'Not available while open-ended rentals are allowed: every booking needs an end date to be counted.',
+    'bookingRules.period': 'Per',
+    'bookingRules.per': 'per',
+    'bookingRules.period.year': 'Year',
+    'bookingRules.period.month': 'Month',
+    'bookingRules.shortNotice': 'Short-notice bookings are free',
+    'bookingRules.shortNoticeHint':
+      "Bookings made at most this long before they start don't count toward the limit (e.g. 2 days). Leave empty to count every booking.",
+    'bookingRules.openEndDisabled': 'Not available while the item has a booking limit.',
+    'bookingRules.hint.minDuration': 'Bookings must last at least {{duration}}.',
+    'bookingRules.hint.endRequired': 'This item has a booking limit, so an end date is required.',
+    'bookingRules.hint.shortNotice':
+      "Short-notice booking: it doesn't count toward your limit of {{limit}}.",
+    'bookingRules.hint.remaining': 'Your balance for {{period}}: {{remaining}} (limit: {{limit}}).',
+    'bookingRules.hint.overLimit':
+      'This request goes beyond your booking limit. You can still send it, but the owner has to approve it. If approved, your balance for {{period}} becomes {{after}}.',
+    'bookingRules.hint.overLimitTip':
+      'Alternatively, book at short notice or ask someone else to book it for you.',
+    'bookingRules.hint.shortNoticeRule':
+      "Bookings made at most {{duration}} before they start don't count.",
+    'bookingRules.hint.splitYear':
+      'This booking crosses into the new year and will be split into one booking per year.',
+    'bookingRules.hint.splitMonth':
+      'This booking crosses into a new month and will be split into one booking per month.',
+    'booking.bookedFor': 'Booked for (optional)',
+    'booking.bookedForHint': 'Booking on behalf of someone else? Let the owner know who will come.',
+    'booking.bookedForPlaceholder': 'e.g. my sister Anna',
+    'booking.bookedForLabel': 'Booked for',
+    'booking.exceedsQuota.bookerPending':
+      'This request goes beyond your booking limit and is waiting for the owner to approve it.',
+    'booking.exceedsQuota.bookerApproved':
+      'This booking goes beyond your booking limit; the owner approved it, so your balance is now negative.',
+    'booking.exceedsQuota.ownerPending':
+      "This request goes beyond the booker's booking limit. Approving it overrides the limit and leaves them with a negative balance.",
+    'booking.exceedsQuota.ownerApproved':
+      "This booking goes beyond the booker's booking limit and was approved anyway.",
+    'booking.splitPart':
+      'Part of a booking that was split because it crosses into a new booking-limit period.',
     'time.perHour': '/h',
     'time.perDay': '/d',
     'time.perWeek': '/w',
@@ -334,6 +389,7 @@ const translations = {
     'imageManager.invalidTypeDescription': 'Please select only image files',
     'imageManager.fileTooLargeTitle': 'File too large',
     'imageManager.fileTooLargeDescription': 'Images must be smaller than 20MB',
+    'imageManager.delete': 'Delete',
     'imageManager.deleteSuccessTitle': 'Success',
     'imageManager.deleteSuccessDescription': 'Image deleted successfully',
     'imageManager.deleteErrorTitle': 'Error',
@@ -357,9 +413,10 @@ const translations = {
     'common.next': 'Next',
     'common.previous': 'Previous',
     'common.submitting': 'Submitting...',
+    'common.open': 'Open',
 
     // Booking
-    'booking.bookNow': 'Book Now',
+    'booking.bookNow': 'Book',
     'booking.createBooking': 'Create Booking Request',
     'booking.createBookingDescription': 'Submit a booking request for {itemName}',
     'booking.purchaseOffer': 'Your Purchase Offer',
@@ -1088,6 +1145,63 @@ const translations = {
     // Time
     'time.hour': 'Stunde',
     'time.hours': 'Stunden',
+    'time.day': 'Tag',
+    'time.days': 'Tage',
+    'time.week': 'Woche',
+    'time.weeks': 'Wochen',
+
+    // Buchungsregeln (Mindestdauer, Buchungslimit)
+    'bookingRules.title': 'Buchungsregeln',
+    'bookingRules.description':
+      'Optionale Regeln für Buchungen dieses Artikels. Sie gelten für alle, auch für dich und Miteigentümer.',
+    'bookingRules.unit': 'Einheit',
+    'bookingRules.minDuration': 'Mindestbuchungsdauer',
+    'bookingRules.minDurationHint':
+      'Z. B. 1 Tag für ein Gästezimmer. Eine Buchung bis 23:59 zählt als ganzer Tag.',
+    'bookingRules.quota': 'Buchungslimit pro Person',
+    'bookingRules.quotaHint':
+      'Wie lange eine Person diesen Artikel pro Zeitraum im Voraus buchen darf. Leer lassen für kein Limit.',
+    'bookingRules.quotaOpenEndConflict':
+      'Nicht verfügbar, solange offene Mieten erlaubt sind: Jede Buchung braucht ein Enddatum, damit sie gezählt werden kann.',
+    'bookingRules.period': 'Pro',
+    'bookingRules.per': 'pro',
+    'bookingRules.period.year': 'Jahr',
+    'bookingRules.period.month': 'Monat',
+    'bookingRules.shortNotice': 'Kurzfristige Buchungen sind frei',
+    'bookingRules.shortNoticeHint':
+      'Buchungen, die höchstens so lange vor Beginn gemacht werden, zählen nicht zum Limit (z. B. 2 Tage). Leer lassen, um jede Buchung zu zählen.',
+    'bookingRules.openEndDisabled': 'Nicht verfügbar, solange der Artikel ein Buchungslimit hat.',
+    'bookingRules.hint.minDuration': 'Buchungen müssen mindestens {{duration}} dauern.',
+    'bookingRules.hint.endRequired':
+      'Dieser Artikel hat ein Buchungslimit, daher ist ein Enddatum nötig.',
+    'bookingRules.hint.shortNotice':
+      'Kurzfristige Buchung: Sie zählt nicht zu deinem Limit von {{limit}}.',
+    'bookingRules.hint.remaining':
+      'Dein Guthaben für {{period}}: {{remaining}} (Limit: {{limit}}).',
+    'bookingRules.hint.overLimit':
+      'Diese Anfrage überschreitet dein Buchungslimit. Du kannst sie trotzdem senden, aber der Eigentümer muss sie genehmigen. Wird sie genehmigt, beträgt dein Guthaben für {{period}} dann {{after}}.',
+    'bookingRules.hint.overLimitTip':
+      'Alternativ kannst du kurzfristig buchen oder jemand anderen bitten, für dich zu buchen.',
+    'bookingRules.hint.shortNoticeRule':
+      'Buchungen, die höchstens {{duration}} vor Beginn gemacht werden, zählen nicht.',
+    'bookingRules.hint.splitYear':
+      'Diese Buchung reicht ins neue Jahr und wird in eine Buchung pro Jahr aufgeteilt.',
+    'bookingRules.hint.splitMonth':
+      'Diese Buchung reicht in einen neuen Monat und wird in eine Buchung pro Monat aufgeteilt.',
+    'booking.bookedFor': 'Gebucht für (optional)',
+    'booking.bookedForHint': 'Buchst du für jemand anderen? Sag dem Eigentümer, wer kommt.',
+    'booking.bookedForPlaceholder': 'z. B. meine Schwester Anna',
+    'booking.bookedForLabel': 'Gebucht für',
+    'booking.exceedsQuota.bookerPending':
+      'Diese Anfrage überschreitet dein Buchungslimit und wartet auf die Genehmigung des Eigentümers.',
+    'booking.exceedsQuota.bookerApproved':
+      'Diese Buchung überschreitet dein Buchungslimit; der Eigentümer hat sie genehmigt, daher ist dein Guthaben jetzt negativ.',
+    'booking.exceedsQuota.ownerPending':
+      'Diese Anfrage überschreitet das Buchungslimit der buchenden Person. Wenn du sie genehmigst, wird das Limit überschrieben und ihr Guthaben wird negativ.',
+    'booking.exceedsQuota.ownerApproved':
+      'Diese Buchung überschreitet das Buchungslimit der buchenden Person und wurde trotzdem genehmigt.',
+    'booking.splitPart':
+      'Teil einer Buchung, die aufgeteilt wurde, weil sie in einen neuen Limit-Zeitraum reicht.',
     'time.perHour': '/h',
     'time.perDay': '/d',
     'time.perWeek': '/w',
@@ -1134,6 +1248,7 @@ const translations = {
     'imageManager.invalidTypeDescription': 'Bitte wähle nur Bilddateien aus',
     'imageManager.fileTooLargeTitle': 'Datei zu groß',
     'imageManager.fileTooLargeDescription': 'Bilder müssen kleiner als 20MB sein',
+    'imageManager.delete': 'Löschen',
     'imageManager.deleteSuccessTitle': 'Erfolg',
     'imageManager.deleteSuccessDescription': 'Bild erfolgreich gelöscht',
     'imageManager.deleteErrorTitle': 'Fehler',
@@ -1157,9 +1272,10 @@ const translations = {
     'common.next': 'Weiter',
     'common.previous': 'Zurück',
     'common.submitting': 'Wird gesendet...',
+    'common.open': 'Öffnen',
 
     // Booking
-    'booking.bookNow': 'Jetzt buchen',
+    'booking.bookNow': 'Buchen',
     'booking.createBooking': 'Buchungsanfrage erstellen',
     'booking.createBookingDescription': 'Buchungsanfrage für {itemName} einreichen',
     'booking.purchaseOffer': 'Dein Kaufangebot',
@@ -1615,7 +1731,20 @@ const translations = {
     'share.copied': 'Link in die Zwischenablage kopiert',
     'share.failed': 'Link konnte nicht kopiert werden',
   },
-};
+} as const;
+
+export type TranslationKey = keyof typeof translations.en;
+
+// Compile-time guard: the German dictionary must contain exactly the same keys
+// as the English one, so a missing translation fails `tsc` instead of falling
+// back to the raw key at runtime.
+type MissingGermanKeys = Exclude<TranslationKey, keyof typeof translations.de>;
+type ExtraGermanKeys = Exclude<keyof typeof translations.de, TranslationKey>;
+const _translationsComplete: MissingGermanKeys extends never
+  ? ExtraGermanKeys extends never
+    ? true
+    : never
+  : never = true;
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguageState] = useState<Language>(() => {
@@ -1649,8 +1778,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const t = useCallback(
-    (key: string, params?: Record<string, string | number>): string => {
-      let value = translations[language][key as keyof (typeof translations)['en']] || key;
+    (key: TranslationKey, params?: Record<string, string | number>): string => {
+      let value: string = translations[language][key];
       if (params) {
         for (const [k, v] of Object.entries(params)) {
           value = value.replace(new RegExp(`{{${k}}}`, 'g'), String(v));

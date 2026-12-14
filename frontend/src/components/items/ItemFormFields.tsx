@@ -1,4 +1,5 @@
-import { useLanguage } from '@/contexts/LanguageContext';
+import type { StatusLabel } from '@/components/items/status';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { FieldStates } from '@/hooks/useFieldAutoSave';
 import { useLocations } from '@/hooks/useLocations';
 import {
@@ -123,7 +124,7 @@ export const CategoryConditionFields = ({
 }: CategoryConditionFieldsProps) => {
   const { t } = useLanguage();
 
-  const conditions = [
+  const conditions: { value: number; key: 'new' | 'used' | 'broken' }[] = [
     { value: 0, key: 'new' },
     { value: 1, key: 'used' },
     { value: 2, key: 'broken' },
@@ -192,6 +193,8 @@ interface PricingFieldsProps {
     rental_period: RentalPeriodEnum | '';
     rental_self_service: boolean;
     rental_open_end: boolean;
+    /** Set when the item has a booking limit (open-ended rentals are then not allowed). */
+    booking_quota_hours?: number | '';
   };
   setFormData: (data: any) => void;
   disabled?: boolean;
@@ -200,7 +203,7 @@ interface PricingFieldsProps {
   onFieldChange?: (fieldName: string, value: unknown) => void;
 }
 
-const SALES_TYPE_OPTIONS: { value: SalesTypeEnum; labelKey: string }[] = [
+const SALES_TYPE_OPTIONS: { value: SalesTypeEnum; labelKey: TranslationKey }[] = [
   { value: 'sell', labelKey: 'item.salesType.sell' },
   { value: 'donate', labelKey: 'item.salesType.donate' },
   { value: 'rent', labelKey: 'item.salesType.rent' },
@@ -227,6 +230,7 @@ export const PricingFields = ({
   const salesType = formData.sales_type as SalesTypeEnum | '';
   const showPrice = salesType !== '' && !PRICE_NULL_TYPES.includes(salesType as SalesTypeEnum);
   const showRentalOptions = salesType === 'rent' || salesType === 'borrow';
+  const hasBookingLimit = !!formData.booking_quota_hours;
 
   const handleSalesTypeChange = (value: SalesTypeEnum) => {
     const updates: any = { ...formData, sales_type: value };
@@ -339,6 +343,11 @@ export const PricingFields = ({
 
                 <Checkbox
                   label={t('editItem.rentalOpenEnd')}
+                  description={
+                    hasBookingLimit && !formData.rental_open_end
+                      ? t('bookingRules.openEndDisabled')
+                      : undefined
+                  }
                   checked={formData.rental_open_end}
                   onChange={e => {
                     const checked = e.currentTarget.checked;
@@ -348,7 +357,7 @@ export const PricingFields = ({
                     });
                     onFieldChange?.('rental_open_end', checked);
                   }}
-                  disabled={disabled}
+                  disabled={disabled || (hasBookingLimit && !formData.rental_open_end)}
                 />
               </div>
             </div>
@@ -370,7 +379,7 @@ interface StatusFieldProps {
   onFieldChange?: (fieldName: string, value: unknown) => void;
 }
 
-const SELL_DONATE_STATUSES: { value: Status7D3Enum; label: string }[] = [
+const SELL_DONATE_STATUSES: { value: Status7D3Enum; label: StatusLabel }[] = [
   { value: 0, label: 'draft' },
   { value: 2, label: 'available' },
   { value: 3, label: 'reserved' },
@@ -378,14 +387,14 @@ const SELL_DONATE_STATUSES: { value: Status7D3Enum; label: string }[] = [
   { value: 6, label: 'archived' },
 ];
 
-const RENT_BORROW_STATUSES: { value: Status7D3Enum; label: string }[] = [
+const RENT_BORROW_STATUSES: { value: Status7D3Enum; label: StatusLabel }[] = [
   { value: 0, label: 'draft' },
   { value: 2, label: 'available' },
   { value: 4, label: 'rented' },
   { value: 6, label: 'archived' },
 ];
 
-const ALL_STATUSES: { value: Status7D3Enum; label: string }[] = [
+const ALL_STATUSES: { value: Status7D3Enum; label: StatusLabel }[] = [
   { value: 0, label: 'draft' },
   { value: 2, label: 'available' },
   { value: 3, label: 'reserved' },
@@ -465,7 +474,10 @@ export const VisibilityField = ({
 }: VisibilityFieldProps) => {
   const { t } = useLanguage();
 
-  const visibilities: { value: VisibilityEnum; label: string }[] = [
+  const visibilities: {
+    value: VisibilityEnum;
+    label: 'public' | 'authenticated' | 'specific' | 'private';
+  }[] = [
     { value: 0, label: 'public' },
     { value: 1, label: 'authenticated' },
     { value: 2, label: 'specific' },

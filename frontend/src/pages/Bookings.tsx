@@ -21,7 +21,7 @@ import {
 } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { modals } from '@mantine/modals';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import {
   type BookingsFilterParams,
@@ -82,7 +82,7 @@ const accentColor = (state: BookingState, isPending: boolean): string => {
 interface BookingRowProps {
   booking: BookingList;
   state: BookingState;
-  t: (key: string) => string;
+  t: (key: TranslationKey) => string;
   currentUsername: string | undefined;
   selected: boolean;
   onClick: (id: string) => void;

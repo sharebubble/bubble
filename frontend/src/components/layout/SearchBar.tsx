@@ -1,6 +1,6 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSearchFacets } from '@/hooks/useSearchFacets';
-import { categoryTranslationKeys, getCategoryIcon } from '@/lib/categoryIcons';
+import { getCategoryIcon, getCategoryTranslationKey } from '@/lib/categoryIcons';
 import { BROWSE_PATH } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 import {
@@ -54,6 +54,15 @@ const TYPE_OPTIONS = [
   { value: 'buy', label: 'browse.buy', icon: HandCoins },
   { value: 'wanted', label: 'browse.wanted', icon: Binoculars },
 ] as const;
+
+type BrowseType = (typeof TYPE_OPTIONS)[number]['value'];
+type Availability = 'available' | 'rented';
+
+const isBrowseType = (value: string): value is BrowseType =>
+  TYPE_OPTIONS.some(option => option.value === value);
+
+const isAvailability = (value: string): value is Availability =>
+  value === 'available' || value === 'rented';
 
 // Facets that require an authenticated user (collections are auth-only, owners
 // are intentionally hidden from anonymous visitors).
@@ -289,15 +298,15 @@ export const SearchBar = ({ loggedIn, className }: SearchBarProps) => {
   // ---------------------------------------------------------------------------
 
   const chips: { key: string; label: string }[] = [];
-  if (typeValue && TYPE_OPTIONS.some(o => o.value === typeValue))
+  if (typeValue && isBrowseType(typeValue))
     chips.push({ key: 'type', label: t(`browse.${typeValue}`) });
   if (categoryValue && categoryValue !== 'all')
     chips.push({
       key: 'category',
-      label: t(categoryTranslationKeys[categoryValue] ?? categoryValue),
+      label: t(getCategoryTranslationKey(categoryValue)),
     });
   if (collectionId) chips.push({ key: 'collection', label: resolveCollectionLabel(collectionId) });
-  if (availabilityValue)
+  if (availabilityValue && isAvailability(availabilityValue))
     chips.push({ key: 'availability', label: t(`search.availability.${availabilityValue}`) });
   if (ownerId) chips.push({ key: 'owner', label: resolveOwnerLabel(ownerId) });
   const priceChipLabel = (() => {
@@ -399,7 +408,7 @@ export const SearchBar = ({ loggedIn, className }: SearchBarProps) => {
       const rows = (facetsData?.availability ?? []).map(({ value, count }) =>
         renderRow(value, {
           icon: mutedIcon(CircleDot),
-          label: t(`search.availability.${value}`),
+          label: isAvailability(value) ? t(`search.availability.${value}`) : value,
           meta: `(${count})`,
           active: availabilityValue === value,
           onSelect: () => toggleFacet('availability', value),
@@ -480,7 +489,7 @@ export const SearchBar = ({ loggedIn, className }: SearchBarProps) => {
     } else {
       rows = (facetsData?.categories ?? [])
         .map(facet => {
-          const label = t(categoryTranslationKeys[facet.category] ?? facet.category);
+          const label = t(getCategoryTranslationKey(facet.category));
           return { facet, label };
         })
         .filter(({ label }) => !query || label.toLowerCase().includes(query))

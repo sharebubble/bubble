@@ -18,6 +18,7 @@ import { formatBookedDuration } from '@/lib/date';
 import { cn } from '@/lib/utils';
 import {
   ActionIcon,
+  Alert,
   Badge,
   Box,
   Button,
@@ -29,6 +30,7 @@ import {
 import { modals } from '@mantine/modals';
 import { format } from 'date-fns';
 import {
+  AlertTriangle,
   ArrowLeft,
   Calendar,
   Clock,
@@ -300,6 +302,36 @@ const BookingConversationPanel = ({ bookingId, onBack }: BookingConversationPane
                 {formatDateTime(selectedBooking.time_to)}
               </Text>
             </div>
+          )}
+          {selectedBooking.booked_for && (
+            <div>
+              <Text size="sm" fw={500} className="mb-1">
+                {t('booking.bookedForLabel')}
+              </Text>
+              <Text size="sm">{selectedBooking.booked_for}</Text>
+            </div>
+          )}
+          {selectedBooking.split_from && (
+            <Text size="xs" c="dimmed">
+              {t('booking.splitPart')}
+            </Text>
+          )}
+          {selectedBooking.exceeds_quota && (
+            <Alert color="orange" icon={<AlertTriangle size={16} />} p="xs">
+              <Text size="sm">
+                {user?.username === selectedBooking.user?.username
+                  ? t(
+                      selectedBooking.status === 1
+                        ? 'booking.exceedsQuota.bookerPending'
+                        : 'booking.exceedsQuota.bookerApproved',
+                    )
+                  : t(
+                      selectedBooking.status === 1
+                        ? 'booking.exceedsQuota.ownerPending'
+                        : 'booking.exceedsQuota.ownerApproved',
+                    )}
+              </Text>
+            </Alert>
           )}
           {selectedBooking.counter_offer && (
             <div>

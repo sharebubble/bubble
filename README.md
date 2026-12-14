@@ -162,8 +162,11 @@ Everything in `backend` folder please.
 Start by configuring the `LANGUAGES` settings in `base.py`, by uncommenting languages you are willing to support. Then, translation strings will be placed in this folder when running:
 
 ```bash
-docker compose run --rm backend python manage.py makemessages --all --no-location
+docker compose run --rm backend python manage.py makemessages --all --no-location --no-obsolete
 ```
+
+`--no-obsolete` removes stale entries instead of leaving them as `#~` translations.
+`scripts/check_translations.py` runs in pre-commit and rejects obsolete, fuzzy, untranslated or missing entries in the backend catalogue as well as missing/incomplete frontend translation keys.
 
 ## Type checks
 

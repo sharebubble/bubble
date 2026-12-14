@@ -18,6 +18,10 @@ interface AddToCollectionPopoverProps {
   iconOnly?: boolean;
   /** Optional extra className for the trigger button */
   className?: string;
+  /** Size of the icon-only trigger, e.g. `lg` to match other header icons. */
+  iconSize?: 'md' | 'lg';
+  /** Variant of the icon-only trigger. */
+  iconVariant?: 'default' | 'light';
 }
 
 /**
@@ -28,6 +32,8 @@ export const AddToCollectionPopover = ({
   itemId,
   iconOnly = false,
   className,
+  iconSize = 'md',
+  iconVariant = 'default',
 }: AddToCollectionPopoverProps) => {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -84,13 +90,13 @@ export const AddToCollectionPopover = ({
 
   const trigger = iconOnly ? (
     <ActionIcon
-      variant="default"
-      size="md"
+      variant={iconVariant}
+      size={iconSize}
       className={cn('shrink-0', className)}
       onClick={handleTriggerClick}
       aria-label={t('collections.addToCollection')}
     >
-      <BookMarked size={16} />
+      <BookMarked size={iconSize === 'lg' ? 18 : 16} />
     </ActionIcon>
   ) : (
     <Button

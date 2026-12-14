@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@/contexts/LanguageContext';
 import { type ItemCategoryFilter } from '@/hooks/types';
 import {
   BookOpen,
@@ -50,7 +51,15 @@ export const categoryTranslationKeys = {
   vehicles: 'categories.vehicles',
   rooms: 'categories.rooms',
   other: 'categories.other',
-} satisfies Record<ItemCategoryFilter, string>;
+} satisfies Record<ItemCategoryFilter, TranslationKey>;
+
+/** Stable translation key for a category coming from the API or URL. */
+export function getCategoryTranslationKey(category?: string | null): TranslationKey {
+  if (category && category in categoryTranslationKeys) {
+    return categoryTranslationKeys[category as ItemCategoryFilter];
+  }
+  return 'categories.other';
+}
 
 export function getCategoryIcon(categoryId: string | undefined): LucideIcon {
   const category = categories.find(c => c.id === categoryId);

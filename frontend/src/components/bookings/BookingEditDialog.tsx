@@ -1,4 +1,5 @@
 import { Button, Group, Modal, NumberInput, Stack, Text, TextInput } from '@mantine/core';
+import { BookingRulesHint } from '@/components/bookings/BookingRulesHint';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useUpdateBooking } from '@/hooks/useBookings';
 import { useEffect, useState } from 'react';
@@ -42,6 +43,11 @@ const BookingEditDialog = ({ booking }: Props) => {
   const [timeFrom, setTimeFrom] = useState<string>('');
   const [timeTo, setTimeTo] = useState<string>('');
   const [offer, setOffer] = useState<string>(booking?.offer ?? '');
+  const [rulesBlocking, setRulesBlocking] = useState(false);
+  // Statuses that use up the booking limit; the booking's own hours are then
+  // not counted twice when checking the new range.
+  const countsTowardLimit =
+    booking?.counts_toward_quota && [1, 3, 4, 6].includes(booking?.status as number);
 
   // Store original values to detect changes
   const [originalValues, setOriginalValues] = useState({
@@ -139,6 +145,20 @@ const BookingEditDialog = ({ booking }: Props) => {
                   value={timeTo}
                   onChange={e => setTimeTo(e.currentTarget.value)}
                 />
+                {booking?.item && (
+                  <BookingRulesHint
+                    itemId={booking.item}
+                    timeFrom={timeFrom}
+                    timeTo={timeTo}
+                    enabled={open}
+                    existingRange={
+                      countsTowardLimit
+                        ? { timeFrom: originalValues.timeFrom, timeTo: originalValues.timeTo }
+                        : null
+                    }
+                    onBlockingChange={setRulesBlocking}
+                  />
+                )}
               </>
             )}
 
@@ -154,7 +174,10 @@ const BookingEditDialog = ({ booking }: Props) => {
               <Button type="button" variant="outline" onClick={handleCancel}>
                 {t('common.cancel')}
               </Button>
-              <Button type="submit" disabled={updateBooking.isPending}>
+              <Button
+                type="submit"
+                disabled={updateBooking.isPending || (isRental && rulesBlocking)}
+              >
                 {t('requests.update')}
               </Button>
             </Group>

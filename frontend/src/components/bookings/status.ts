@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@/contexts/LanguageContext';
 import type { BadgeProps } from '@mantine/core';
 
 /** Booking status codes — mirror of the backend BookingStatus IntegerChoices. */
@@ -37,7 +38,7 @@ export const isOpenEndedRunning = (booking: BookingTimes, now: Date = new Date()
 
 export type BookingStatusBadge = Pick<BadgeProps, 'color' | 'variant'> & {
   /** Translation key for the status label. */
-  labelKey: string;
+  labelKey: TranslationKey;
 };
 
 const BADGES: Record<number, BookingStatusBadge> = {

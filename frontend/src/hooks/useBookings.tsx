@@ -1,4 +1,4 @@
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { useToast } from '@/hooks/use-toast';
 import {
   bookingsConfirmReceivedCreate,
@@ -146,7 +146,7 @@ const useFulfillmentMutation = (
     | typeof bookingsConfirmReceivedCreate
     | typeof bookingsConfirmReturnedCreate
     | typeof bookingsReturnCreate,
-  successKey: string,
+  successKey: TranslationKey,
 ) => {
   const { toast } = useToast();
   const { t } = useLanguage();
