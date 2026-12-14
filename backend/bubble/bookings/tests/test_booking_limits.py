@@ -91,6 +91,7 @@ class LimitHelperTests(TestCase):
         assert limits.format_duration(timedelta(days=4)) == "4 days"
         assert limits.format_duration(timedelta(hours=36)) == "1 day 12 hours"
         assert limits.format_duration(timedelta(0)) == "0 hours"
+        assert limits.format_duration(-timedelta(hours=47, minutes=59)) == "-2 days"
 
     def test_split_offer_adds_up(self):
         pieces = [
@@ -168,7 +169,7 @@ class BookingRulesAPITestCase(APITestCase):
 
     # -- quota -----------------------------------------------------------------
 
-    def test_quota_allows_up_to_the_limit_and_refuses_beyond(self):
+    def test_quota_allows_up_to_the_limit_and_flags_beyond(self):
         resp = self.book(self.booker, at(2030, 3, 1), at(2030, 3, 3))
         assert resp.status_code == status.HTTP_201_CREATED, resp.content
         assert resp.data["counts_toward_quota"] is True
@@ -183,10 +184,20 @@ class BookingRulesAPITestCase(APITestCase):
             status=BookingStatus.CONFIRMED
         )
         resp = self.book(self.booker, at(2030, 9, 1), at(2030, 9, 2))
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
-        message = str(resp.data["non_field_errors"][0])
-        assert "4 days" in message
-        assert "0 hours left in 2030" in message
+        # Beyond the limit: still allowed, but it waits for the owner.
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        assert resp.data["exceeds_quota"] is True
+        assert resp.data["status"] == BookingStatus.PENDING
+        booking = Booking.objects.get(pk=resp.data["id"])
+        note = booking.messages.order_by("created_at").last().message
+        assert "4 days" in note
+        assert "0 hours left in 2030" in note
+        assert "becomes -1 day" in note
+
+    def test_within_the_limit_is_not_flagged(self):
+        resp = self.book(self.booker, at(2030, 3, 1), at(2030, 3, 3))
+        assert resp.data["exceeds_quota"] is False
+        assert Booking.objects.get(pk=resp.data["id"]).messages.count() == 1
 
     def test_quota_is_per_year(self):
         self.make_counted(self.booker, at(2030, 3, 1), 96, BookingStatus.COMPLETED)
@@ -203,21 +214,96 @@ class BookingRulesAPITestCase(APITestCase):
         Booking.objects.filter(pk=resp.data["id"]).update(
             status=BookingStatus.CONFIRMED
         )
-        self.make_counted(self.booker, at(2030, 7, 1), 1, BookingStatus.PENDING)
         resp = self.book(self.booker, at(2030, 8, 1), at(2030, 8, 2))
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        assert resp.data["exceeds_quota"] is True
 
     def test_owner_is_limited_too(self):
+        # Owner bookings are normally confirmed at once; beyond the limit they
+        # wait for an approval like everyone else's.
         self.make_counted(self.owner, at(2030, 3, 1), 96, BookingStatus.CONFIRMED)
         resp = self.book(self.owner, at(2030, 6, 1), at(2030, 6, 2))
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
-        assert "non_field_errors" in resp.data
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        assert resp.data["exceeds_quota"] is True
+        assert Booking.objects.get(pk=resp.data["id"]).status == (BookingStatus.PENDING)
 
     def test_co_owner_is_limited_too(self):
         assign_perm("change_item", self.friend, self.item)
         self.make_counted(self.friend, at(2030, 3, 1), 96, BookingStatus.CONFIRMED)
         resp = self.book(self.friend, at(2030, 6, 1), at(2030, 6, 2))
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        assert Booking.objects.get(pk=resp.data["id"]).status == (BookingStatus.PENDING)
+
+    def test_self_service_does_not_confirm_beyond_the_limit(self):
+        self.item.rental_self_service = True
+        self.item.save()
+        self.make_counted(self.booker, at(2030, 3, 1), 96, BookingStatus.CONFIRMED)
+        resp = self.book(self.booker, at(2030, 6, 1), at(2030, 6, 2))
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        assert Booking.objects.get(pk=resp.data["id"]).status == (BookingStatus.PENDING)
+
+    def test_owner_approval_leaves_a_negative_balance(self):
+        self.make_counted(self.booker, at(2030, 3, 1), 72, BookingStatus.CONFIRMED)
+        resp = self.book(self.booker, at(2030, 6, 1), at(2030, 6, 3))
+        assert resp.data["exceeds_quota"] is True
+        self.client.force_authenticate(user=self.owner)
+        resp = self.client.patch(
+            f"/api/bookings/{resp.data['id']}/",
+            {"status": BookingStatus.CONFIRMED},
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        assert resp.data["exceeds_quota"] is True
+
+        self.client.force_authenticate(user=self.booker)
+        resp = self.client.get(
+            "/api/bookings/quota/",
+            {"item": str(self.item.id), "at": at(2030, 1, 1).isoformat()},
+        )
+        # 96 h limit - 72 h - (48 h - 1 min) = about -24 h.
+        assert round(resp.data["remaining_hours"]) == -24  # noqa: PLR2004
+
+    def test_rescheduling_beyond_the_limit_needs_approval_again(self):
+        booking = self.make_counted(
+            self.booker, at(2030, 3, 1), 48, BookingStatus.CONFIRMED
+        )
+        self.client.force_authenticate(user=self.booker)
+        resp = self.client.patch(
+            f"/api/bookings/{booking.pk}/",
+            {"time_from": at(2030, 3, 1), "time_to": at(2030, 3, 7)},
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        booking.refresh_from_db()
+        assert booking.exceeds_quota is True
+        assert booking.status == BookingStatus.PENDING
+
+    def test_owner_rescheduling_beyond_the_limit_keeps_it_confirmed(self):
+        booking = self.make_counted(
+            self.booker, at(2030, 3, 1), 48, BookingStatus.CONFIRMED
+        )
+        self.client.force_authenticate(user=self.owner)
+        resp = self.client.patch(
+            f"/api/bookings/{booking.pk}/",
+            {"time_from": at(2030, 3, 1), "time_to": at(2030, 3, 7)},
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        booking.refresh_from_db()
+        assert booking.exceeds_quota is True
+        assert booking.status == BookingStatus.CONFIRMED
+
+    def test_shortening_below_the_limit_clears_the_flag(self):
+        self.make_counted(self.booker, at(2030, 3, 1), 72, BookingStatus.CONFIRMED)
+        resp = self.book(self.booker, at(2030, 6, 1), at(2030, 6, 3))
+        assert resp.data["exceeds_quota"] is True
+        resp = self.client.patch(
+            f"/api/bookings/{resp.data['id']}/",
+            {"time_from": at(2030, 6, 1), "time_to": at(2030, 6, 2)},
+            format="json",
+        )
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        assert resp.data["exceeds_quota"] is False
 
     def test_friend_can_book_on_behalf(self):
         self.make_counted(self.booker, at(2030, 3, 1), 96, BookingStatus.CONFIRMED)
@@ -285,7 +371,9 @@ class BookingRulesAPITestCase(APITestCase):
             {"status": BookingStatus.PENDING},
             format="json",
         )
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
+        assert resp.status_code == status.HTTP_200_OK, resp.content
+        cancelled.refresh_from_db()
+        assert cancelled.exceeds_quota is True
 
     def test_open_ended_bookings_are_refused(self):
         self.item.rental_open_end = True
@@ -323,8 +411,10 @@ class BookingRulesAPITestCase(APITestCase):
         self.make_counted(self.booker, at(2031, 3, 1), 90, BookingStatus.CONFIRMED)
         # 12 h fall into 2031, where only 6 h are left.
         resp = self.book(self.booker, at(2030, 12, 31, 0), at(2031, 1, 1, 12))
-        assert resp.status_code == status.HTTP_400_BAD_REQUEST
-        assert "2031" in str(resp.data["non_field_errors"][0])
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        first = Booking.objects.get(pk=resp.data["id"])
+        assert first.exceeds_quota is True
+        assert "2031" in first.messages.order_by("created_at").last().message
 
     def test_split_shares_the_offer(self):
         item = ItemFactory(
@@ -473,10 +563,12 @@ class BookingRulesCalDAVTests(TestCase):
         resp = self._put("ok", "20300601T080000Z", "20300601T200000Z")
         assert resp.status_code == status.HTTP_201_CREATED, resp.content
 
-    def test_put_over_quota_is_forbidden(self):
+    def test_put_over_quota_needs_approval(self):
         resp = self._put("big", "20300601T080000Z", "20300603T080000Z")
-        assert resp.status_code == status.HTTP_403_FORBIDDEN
-        assert not Booking.objects.filter(item=self.item).exists()
+        assert resp.status_code == status.HTTP_201_CREATED, resp.content
+        booking = Booking.objects.get(item=self.item)
+        assert booking.status == BookingStatus.PENDING
+        assert booking.exceeds_quota is True
 
     def test_put_across_new_year_is_forbidden(self):
         resp = self._put("ny", "20301231T120000Z", "20310101T120000Z")
@@ -541,9 +633,18 @@ class BookingRulesFederationTests(TestCase):
 
     @patch("bubble.federation.outbox.publish_booking_reject")
     @patch("bubble.federation.tasks.fetch_remote_actor")
-    def test_remote_booking_over_quota_is_rejected(self, mock_fetch, mock_reject):
+    def test_remote_booking_over_quota_waits_for_owner(self, mock_fetch, mock_reject):
         mock_fetch.return_value = self.actor
         booking = self._offer("2030-06-01T08:00:00Z", "2030-06-03T08:00:00Z")
+        assert booking.status == BookingStatus.PENDING
+        assert booking.exceeds_quota is True
+        mock_reject.assert_not_called()
+
+    @patch("bubble.federation.outbox.publish_booking_reject")
+    @patch("bubble.federation.tasks.fetch_remote_actor")
+    def test_remote_booking_across_new_year_is_rejected(self, mock_fetch, mock_reject):
+        mock_fetch.return_value = self.actor
+        booking = self._offer("2030-12-31T12:00:00Z", "2031-01-01T12:00:00Z")
         assert booking.status == BookingStatus.REJECTED
         mock_reject.assert_called_once_with(booking)
 

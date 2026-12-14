@@ -43,6 +43,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "accepted_by",
             "booked_for",
             "counts_toward_quota",
+            "exceeds_quota",
             "split_from",
             "created_at",
             "updated_at",
@@ -53,6 +54,7 @@ class BookingSerializer(serializers.ModelSerializer):
             "user",
             "remote_booker_actor",
             "counts_toward_quota",
+            "exceeds_quota",
             "split_from",
             "created_at",
             "updated_at",
@@ -150,10 +152,11 @@ class BookingSerializer(serializers.ModelSerializer):
         """Check the item's minimum duration and booking limit.
 
         Runs on create, when the time range changes, and when a cancelled or
-        rejected booking is revived. Stores ``counts_toward_quota`` and, for a
-        new booking that crosses into a new quota period, the ranges of the
-        parts on ``self.booking_plan`` (the first part's end becomes this
-        booking's ``time_to``; the view creates the other parts).
+        rejected booking is revived. Stores ``counts_toward_quota`` and
+        ``exceeds_quota``, and keeps the plan on ``self.booking_plan``: for a
+        new booking that crosses into a new quota period it holds the ranges
+        of the parts (the first part's end becomes this booking's
+        ``time_to``; the view creates the other parts).
         """
         self.booking_plan = None
         if item is None:
@@ -197,9 +200,26 @@ class BookingSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(exc.as_dict(), code=exc.code) from exc
 
         attrs["counts_toward_quota"] = plan.counts_toward_quota
+        attrs["exceeds_quota"] = plan.exceeds_quota
+        self.booking_plan = plan
+        if plan.exceeds_quota and instance is not None:
+            self._require_owner_approval(attrs, instance, item)
         if plan.is_split:
             attrs["time_to"] = plan.pieces[0][1]
-            self.booking_plan = plan
+
+    def _require_owner_approval(self, attrs, instance, item):
+        """Send a booking rescheduled beyond the limit back to the owner.
+
+        Only owners and co-owners may approve going over the limit, so when
+        the booker moves or extends an approved booking past it, the booking
+        is pending again until an owner approves it.
+        """
+        request_user = self.context["request"].user
+        if request_user.has_perm("change_item", item):
+            return
+        new_status = attrs.get("status", instance.status)
+        if new_status in (BookingStatus.CONFIRMED, BookingStatus.IN_PROGRESS):
+            attrs["status"] = BookingStatus.PENDING
 
     def validate_time_from(self, value):
         """Require a start time when one is explicitly submitted.

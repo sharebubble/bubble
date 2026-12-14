@@ -11,6 +11,11 @@ An item owner can configure, for rent / borrow items:
   they start are *short-notice* and do not count toward the limit, so an item
   that would otherwise stay unused can still be booked.
 
+A booking beyond the limit is not refused: it is flagged ``exceeds_quota``,
+never auto-confirmed, and waits for an owner or co-owner to approve it. Once
+approved it counts like any other booking, so the booker's remaining balance
+goes negative (e.g. "-2 days").
+
 The quota is not stored anywhere: it is computed from the booker's bookings,
 so cancelling, rejecting or editing a booking frees or uses up the limit with
 no bookkeeping. Whether a booking counts is decided when it is made (or
@@ -75,6 +80,11 @@ class BookingPlan:
     """The outcome of checking a booking against the item's rules."""
 
     counts_toward_quota: bool
+    # True when the booking goes beyond the booker's limit: it is still
+    # allowed, but needs the owner's approval.
+    exceeds_quota: bool = False
+    # Explanation of the overrun, for the booking's message thread.
+    quota_note: str = ""
     # One (time_from, time_to) range per booking to create. More than one
     # when a counted booking crosses into a new quota period.
     pieces: list[tuple[datetime, datetime | None]] = field(default_factory=list)
@@ -95,7 +105,8 @@ class QuotaStatus:
 
     @property
     def remaining(self) -> timedelta:
-        return max(self.limit - self.used, timedelta(0))
+        """Time left in the period; negative once the owner approved more."""
+        return self.limit - self.used
 
 
 # --- configuration helpers ---------------------------------------------------
@@ -153,8 +164,18 @@ def charged(time_from: datetime, time_to: datetime) -> timedelta:
 
 
 def format_duration(value: timedelta) -> str:
-    """Human-readable duration in whole days and hours, e.g. "1 day 12 hours"."""
-    total_hours = max(math.floor(value.total_seconds() / 3600), 0)
+    """Human-readable duration in whole days and hours, e.g. "1 day 12 hours".
+
+    Negative durations (an approved overrun of the limit) get a leading minus,
+    e.g. "-2 days".
+    """
+    seconds = value.total_seconds()
+    if seconds < 0:
+        # An overrun is rounded up, so the one-minute tolerance doesn't turn
+        # "-1 day" into "-23 hours".
+        overrun = timedelta(hours=math.ceil(-seconds / 3600))
+        return "-" + format_duration(overrun)
+    total_hours = math.floor(seconds / 3600)
     days, hours = divmod(total_hours, 24)
     parts = []
     if days:
@@ -282,8 +303,9 @@ def plan_booking(  # noqa: PLR0913
     """Check a new or rescheduled booking against the item's rules.
 
     Raises :class:`BookingRuleError` when a rule is broken. Otherwise returns
-    whether the booking counts toward the quota and the ranges of the
-    booking(s) to create.
+    whether the booking counts toward the quota, whether it goes beyond the
+    booker's limit (allowed, but only with the owner's approval) and the
+    ranges of the booking(s) to create.
 
     Locks the item row while counting, so two requests by the same booker
     can't both pass; call it inside a transaction.
@@ -324,6 +346,7 @@ def plan_booking(  # noqa: PLR0913
 
     limit = quota_limit(item)
     exclude = [instance.pk] if instance is not None and instance.pk else []
+    notes = []
     for piece_from, piece_to in pieces:
         start, end = period_bounds(item, piece_from)
         used = quota_used(
@@ -335,22 +358,30 @@ def plan_booking(  # noqa: PLR0913
             exclude_pks=exclude,
         )
         if used + charged(piece_from, piece_to) > limit:
-            raise BookingRuleError(
+            notes.append(
                 _(
-                    "You can book this item for at most %(limit)s %(per)s "
-                    "when booking in advance. You have %(remaining)s left "
-                    "in %(period)s."
+                    "This request goes beyond the booking limit of %(limit)s "
+                    "%(per)s (%(remaining)s left in %(period)s) and needs the "
+                    "owner's approval. If approved, the booker's balance for "
+                    "%(period)s becomes %(after)s."
                 )
                 % {
                     "limit": format_duration(limit),
                     "per": str(item.get_booking_quota_period_display()).lower(),
-                    "remaining": format_duration(max(limit - used, timedelta(0))),
+                    "remaining": format_duration(limit - used),
                     "period": period_label(item, start),
-                },
-                code="quota_exceeded",
+                    "after": format_duration(
+                        limit - used - charged(piece_from, piece_to)
+                    ),
+                }
             )
 
-    return BookingPlan(counts_toward_quota=True, pieces=pieces)
+    return BookingPlan(
+        counts_toward_quota=True,
+        exceeds_quota=bool(notes),
+        quota_note=" ".join(notes),
+        pieces=pieces,
+    )
 
 
 def split_offer(offer, pieces):

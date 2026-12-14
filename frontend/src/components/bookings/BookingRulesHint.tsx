@@ -17,14 +17,19 @@ interface BookingRulesHintProps {
    * its range, so its hours are not counted twice.
    */
   existingRange?: { timeFrom: string; timeTo: string } | null;
-  /** Reports whether the chosen range breaks a rule (to disable submitting). */
+  /**
+   * Reports whether the chosen range breaks a rule (to disable submitting).
+   * Going over the booking limit doesn't: such a request is allowed but
+   * needs the owner's approval.
+   */
   onBlockingChange?: (blocking: boolean) => void;
 }
 
 /**
  * Explains the item's booking rules next to the date pickers: minimum
  * duration, how much of the booking limit is left in the period of the chosen
- * start, and whether the booking is short-notice (and so doesn't count).
+ * start, whether the booking is short-notice (and so doesn't count), and
+ * whether it goes over the limit (then the owner has to approve it).
  * The server checks the same rules; this only gives early feedback.
  */
 export const BookingRulesHint = ({
@@ -50,12 +55,16 @@ export const BookingRulesHint = ({
     let periodLabel = '';
     let crossesPeriod = false;
     let overLimit = false;
+    let balanceAfter = 0;
     if (hasLimit && rules.period_start && rules.period_end) {
       const start = new Date(rules.period_start);
+      // Name the period after its middle: its start (midnight in the server's
+      // time zone) can fall on the previous day — and year — in the browser's.
+      const middle = new Date((start.getTime() + new Date(rules.period_end).getTime()) / 2);
       periodLabel =
         rules.period === 'month'
-          ? start.toLocaleDateString(language, { month: 'long', year: 'numeric' })
-          : String(start.getFullYear());
+          ? middle.toLocaleDateString(language, { month: 'long', year: 'numeric' })
+          : String(middle.getFullYear());
       if (rules.counts_toward_quota && timeFrom && timeTo && hours != null) {
         const periodEnd = new Date(rules.period_end);
         const end = new Date(timeTo);
@@ -73,13 +82,23 @@ export const BookingRulesHint = ({
             remaining += chargedHours(ownHours);
           }
         }
-        overLimit = inPeriodHours != null && chargedHours(inPeriodHours) > remaining + 1e-6;
+        const charged = inPeriodHours != null ? chargedHours(inPeriodHours) : 0;
+        overLimit = charged > remaining + 1e-6;
+        balanceAfter = remaining - charged;
       }
     }
-    return { tooShort, hasLimit, missingEnd, periodLabel, crossesPeriod, overLimit };
+    return {
+      tooShort,
+      hasLimit,
+      missingEnd,
+      periodLabel,
+      crossesPeriod,
+      overLimit,
+      balanceAfter,
+    };
   }, [rules, hours, timeFrom, timeTo, existingRange, language]);
 
-  const blocking = !!analysis && (analysis.tooShort || analysis.overLimit || analysis.missingEnd);
+  const blocking = !!analysis && (analysis.tooShort || analysis.missingEnd);
   useEffect(() => {
     onBlockingChange?.(blocking);
   }, [blocking]);
@@ -88,6 +107,7 @@ export const BookingRulesHint = ({
   if (rules.min_booking_hours == null && !analysis.hasLimit) return null;
 
   const errors: string[] = [];
+  const warnings: string[] = [];
   const notes: string[] = [];
 
   if (rules.min_booking_hours != null) {
@@ -109,8 +129,14 @@ export const BookingRulesHint = ({
         period: analysis.periodLabel,
       });
       if (analysis.overLimit) {
-        errors.push(text);
-        errors.push(t('bookingRules.hint.overLimitTip'));
+        warnings.push(text);
+        warnings.push(
+          t('bookingRules.hint.overLimit', {
+            period: analysis.periodLabel,
+            after: formatHours(analysis.balanceAfter, t),
+          }),
+        );
+        warnings.push(t('bookingRules.hint.overLimitTip'));
       } else {
         notes.push(text);
       }
@@ -138,6 +164,15 @@ export const BookingRulesHint = ({
       {errors.length > 0 && (
         <Alert color="red" icon={<AlertTriangle size={16} />} p="xs">
           {errors.map(text => (
+            <Text key={text} size="sm">
+              {text}
+            </Text>
+          ))}
+        </Alert>
+      )}
+      {warnings.length > 0 && (
+        <Alert color="orange" icon={<AlertTriangle size={16} />} p="xs">
+          {warnings.map(text => (
             <Text key={text} size="sm">
               {text}
             </Text>

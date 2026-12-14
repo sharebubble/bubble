@@ -399,6 +399,12 @@ export type Booking = {
      */
     readonly counts_toward_quota: boolean;
     /**
+     * Exceeds booking limit
+     *
+     * The booking goes beyond the booker's booking limit. It is never auto-confirmed; an owner or co-owner can still approve it, which leaves the booker with a negative balance.
+     */
+    readonly exceeds_quota: boolean;
+    /**
      * Set on the later parts of a booking that was split because it crossed into a new booking-limit period.
      */
     readonly split_from: string | null;
@@ -1467,6 +1473,12 @@ export type PatchedBooking = {
      * False when the booking was made at short notice and is therefore exempt from the item's booking limit.
      */
     readonly counts_toward_quota?: boolean;
+    /**
+     * Exceeds booking limit
+     *
+     * The booking goes beyond the booker's booking limit. It is never auto-confirmed; an owner or co-owner can still approve it, which leaves the booker with a negative balance.
+     */
+    readonly exceeds_quota?: boolean;
     /**
      * Set on the later parts of a booking that was split because it crossed into a new booking-limit period.
      */

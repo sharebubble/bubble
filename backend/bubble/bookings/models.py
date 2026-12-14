@@ -125,6 +125,15 @@ class Booking(models.Model):
             "exempt from the item's booking limit."
         ),
     )
+    exceeds_quota = models.BooleanField(
+        default=False,
+        verbose_name=_("Exceeds booking limit"),
+        help_text=_(
+            "The booking goes beyond the booker's booking limit. It is never "
+            "auto-confirmed; an owner or co-owner can still approve it, which "
+            "leaves the booker with a negative balance."
+        ),
+    )
     split_from = models.ForeignKey(
         "self",
         on_delete=models.CASCADE,

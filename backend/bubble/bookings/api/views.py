@@ -152,6 +152,9 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
         one booking per period (see ``bubble.bookings.limits``). The parts
         share the offer in proportion to their length and are confirmed or
         left pending together.
+
+        A booking beyond the booker's booking limit is never auto-confirmed,
+        not even for owners: it waits for an owner or co-owner to approve it.
         """
         item = serializer.validated_data.get("item")
         offer = serializer.validated_data.get("offer")
@@ -179,6 +182,7 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
                     offer=piece_offer,
                     booked_for=booking.booked_for,
                     counts_toward_quota=booking.counts_toward_quota,
+                    exceeds_quota=booking.exceeds_quota,
                     split_from=booking,
                 )
             )
@@ -195,7 +199,7 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
             and (rental_price is None or (offer is not None and offer >= rental_price))
         )
 
-        if is_owner or self_service_auto_confirm:
+        if (is_owner or self_service_auto_confirm) and not booking.exceeds_quota:
             for part in bookings:
                 part.status = BookingStatus.CONFIRMED
                 try:
@@ -224,6 +228,10 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
             Message.objects.create(
                 booking=part, sender=self.request.user, message=message
             )
+            if plan is not None and plan.exceeds_quota:
+                Message.objects.create(
+                    booking=part, sender=self.request.user, message=plan.quota_note
+                )
 
     def perform_update(self, serializer):
         previous_status = serializer.instance.status
@@ -253,6 +261,11 @@ class BookingViewSet(viewsets.ModelViewSet, PublicBookingViewSet):
         Message.objects.create(
             booking=booking, sender=self.request.user, message=message
         )
+        plan = getattr(serializer, "booking_plan", None)
+        if plan is not None and plan.exceeds_quota:
+            Message.objects.create(
+                booking=booking, sender=self.request.user, message=plan.quota_note
+            )
 
         if booking.status != previous_status:
             self._propagate_status_to_split_parts(booking, previous_status)

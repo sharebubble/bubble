@@ -27,6 +27,7 @@ class BookingAdmin(SimpleHistoryAdmin):
         ("user", AutocompleteListFilter),
         "status",
         "counts_toward_quota",
+        "exceeds_quota",
     )
     search_fields = ("item__name", "user__username", "user__name")
     ordering = ("-created_at",)

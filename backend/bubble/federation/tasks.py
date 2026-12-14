@@ -219,22 +219,23 @@ def _resolve_local_item_from_uri(item_uri: str):
 def _check_remote_booking_rules(item, time_from, time_to, remote_actor):
     """Check an inbound booking against the item's booking rules.
 
-    Returns ``(counts_toward_quota, error)``; ``error`` is a
-    ``BookingRuleError`` when a rule is broken. A remote booking maps to one
-    ActivityPub object, so it is refused (not split) when it crosses into a
-    new booking-limit period.
+    Returns ``(plan, error)``: the ``BookingPlan`` when the booking is
+    allowed (it may still exceed the booking limit and then waits for the
+    owner's approval), or a ``BookingRuleError`` when a rule is broken. A
+    remote booking maps to one ActivityPub object, so it is refused (not
+    split) when it crosses into a new booking-limit period.
     """
     from bubble.bookings.limits import BookingRuleError, plan_booking  # noqa: PLC0415
 
     if time_from is None:
-        return True, None
+        return None, None
     try:
         plan = plan_booking(
             item, time_from, time_to, remote_actor=remote_actor, allow_split=False
         )
     except BookingRuleError as exc:
-        return True, exc
-    return plan.counts_toward_quota, None
+        return None, exc
+    return plan, None
 
 
 def _handle_offer_booking(activity: dict):
@@ -297,7 +298,7 @@ def _handle_offer_booking(activity: dict):
             time_to = parse_dt(obj["endTime"])
 
     with transaction.atomic():
-        counts_toward_quota, rule_error = _check_remote_booking_rules(
+        plan, rule_error = _check_remote_booking_rules(
             item, time_from, time_to, remote_actor
         )
         booking = Booking(
@@ -307,7 +308,8 @@ def _handle_offer_booking(activity: dict):
             ap_id=ap_id,
             time_from=time_from,
             time_to=time_to,
-            counts_toward_quota=counts_toward_quota,
+            counts_toward_quota=plan.counts_toward_quota if plan else True,
+            exceeds_quota=bool(plan and plan.exceeds_quota),
         )
         if offer_amount is not None:
             from djmoney.money import Money  # noqa: PLC0415

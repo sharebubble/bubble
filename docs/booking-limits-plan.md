@@ -42,6 +42,7 @@ These choices were confirmed while the feature was being planned:
 | A booking crosses into a new period (30 Dec to 2 Jan) | It is **split automatically** into one booking per period, and each part is charged to its own period |
 | Open-ended bookings on items with a limit | **Never** allowed. This also turns off QR quick-rent, which creates open-ended bookings |
 | Extras | A **"booked for"** note on a booking, and a **monthly** period besides the yearly one |
+| A request goes over the limit | It is **still allowed**, but never auto-confirmed: an owner or co-owner has to approve it. Once approved it counts like any booking, so the booker's balance goes negative (e.g. "-2 days") |
 
 ## 4. Data model
 
@@ -64,6 +65,7 @@ Item validation refuses combining `booking_quota_hours` with
 | `counts_toward_quota` | Set when the booking is made, and again when its times change or it is revived from cancelled or rejected. `False` for short-notice bookings |
 | `booked_for` | Optional free text, e.g. "for my sister Anna". It doesn't affect the quota |
 | `split_from` | Set on the later parts of a split booking and points to the first part |
+| `exceeds_quota` | Set together with `counts_toward_quota`: the booking goes beyond the booker's limit. It stays set after approval, as a record that the limit was overridden |
 
 Index: `(item, user, counts_toward_quota, time_from)`.
 
@@ -80,8 +82,15 @@ Index: `(item, user, counts_toward_quota, time_from)`.
   completed, whose `time_from` falls in the period. Periods follow the
   instance time zone.
 - **Check:** for each period a booking touches, usage plus the booking's own
-  part must not exceed the limit. When a booking is edited, it is left out of
-  its own usage.
+  part is compared with the limit. When a booking is edited, it is left out of
+  its own usage. Going over doesn't refuse the booking: it sets
+  `exceeds_quota` and adds a message explaining the overrun and the balance
+  after approval.
+- **Approval:** a booking that exceeds the limit is never auto-confirmed, not
+  even for owners or on self-service items. Any owner or co-owner can approve
+  it. When the booker moves or extends a confirmed booking beyond the limit,
+  it goes back to pending; when an owner does, it stays confirmed.
+- **Balance:** `limit - usage`, which is negative after an approved overrun.
 - **Concurrency:** the item row is locked (`select_for_update`) while
   counting, so two requests by the same person can't both pass.
 - **Remote bookers** (federation) are counted per `remote_booker_actor`.
@@ -90,11 +99,11 @@ Index: `(item, user, counts_toward_quota, time_from)`.
 
 | Channel | Behaviour |
 | --- | --- |
-| REST `POST/PATCH /api/bookings/` | `BookingSerializer` runs the check on create, on time changes, and when a booking is revived (cancelled to pending). Errors: `time_to` (minimum duration, end time missing, period crossing on edit) or `non_field_errors` (limit exceeded, with the hours left) |
+| REST `POST/PATCH /api/bookings/` | `BookingSerializer` runs the check on create, on time changes, and when a booking is revived (cancelled to pending). Errors on `time_to` (minimum duration, end time missing, period crossing on edit). Over the limit: created as pending with `exceeds_quota` |
 | REST create crossing a period | `BookingViewSet.perform_create` creates one booking per period. The parts share the offer by duration and are auto-confirmed together (judged on the whole stay). Each part gets a message saying it was split |
 | REST status change on a split part | Confirming, rejecting or cancelling one part does the same to the other parts that were in the same state. Parts that have already ended are not cancelled |
-| CalDAV PUT | Same check. Refused with `403` on a violation, including a booking that crosses a period, because one calendar event maps to one booking |
-| Federation inbound offer | Same check. On a violation the booking is stored as rejected and a `Reject` activity is sent back |
+| CalDAV PUT | Same check. Refused with `403` on a violation, including a booking that crosses a period, because one calendar event maps to one booking. Over the limit: pending with `exceeds_quota` |
+| Federation inbound offer | Same check. On a violation the booking is stored as rejected and a `Reject` activity is sent back. Over the limit: pending with `exceeds_quota`, for the owner to decide |
 | QR quick-rent | Not offered on items with a limit (it creates open-ended bookings) |
 
 ### API
@@ -116,13 +125,18 @@ Index: `(item, user, counts_toward_quota, time_from)`.
 - **Booking dialog and booking edit dialog:** `BookingRulesHint` (backed by
   the `useBookingQuota` hook) shows:
   - the minimum duration
-  - "You have X of Y left in 2027"
+  - "Your balance for 2027: X (limit: Y)" (negative after an approved overrun)
   - that short-notice bookings don't count
   - that a booking will be split at the new year or month
 
-  It also flags a too-short booking or one over the limit and disables
-  submitting. When over the limit, it suggests booking at short notice or
-  asking someone else. The server stays the authority.
+  It flags a too-short booking and disables submitting. A booking over the
+  limit can still be sent: an orange warning says the owner has to approve
+  it and shows the balance after approval, and suggests booking at short
+  notice or asking someone else instead. The server stays the authority.
+- **Booking conversation panel:** a booking with `exceeds_quota` shows a
+  warning: to the owner, that approving it overrides the limit; to the
+  booker, that it waits for approval (or was approved, leaving a negative
+  balance).
 - **"Booked for"** is an optional field in the booking dialog, and it is
   shown in the booking conversation panel together with a note on split
   parts.
@@ -149,6 +163,9 @@ Index: `(item, user, counts_toward_quota, time_from)`.
 - the minimum duration, including for owners and short-notice bookings
 - the limit and the period, which statuses count, owners and co-owners, a
   friend booking on someone's behalf
+- going over the limit: flagged and pending (also for owners and
+  self-service), owner approval leaving a negative balance, rescheduling
+  beyond the limit by the booker or the owner
 - short-notice exemption and rescheduling, edits, reviving a cancelled
   booking, refusing open-ended bookings
 - splitting at new year and month, auto-confirming and carrying status over

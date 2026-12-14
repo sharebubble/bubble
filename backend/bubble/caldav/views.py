@@ -312,6 +312,7 @@ class CalDAVView(View):
                     time_to=event.dtend,
                     status=BookingStatus.PENDING,
                     counts_toward_quota=plan.counts_toward_quota,
+                    exceeds_quota=plan.exceeds_quota,
                 )
                 booking.save()
         except BookingRuleError as exc:
@@ -332,6 +333,10 @@ class CalDAVView(View):
             sender=self.user,
             message="Booking request created via calendar.",
         )
+        if plan.exceeds_quota:
+            Message.objects.create(
+                booking=booking, sender=self.user, message=plan.quota_note
+            )
         resp = HttpResponse(status=201)
         resp["ETag"] = _etag(booking)
         resp["Location"] = self._event_path(self.item_id, self.resource)
@@ -365,11 +370,13 @@ class CalDAVView(View):
                 booking.time_from = event.dtstart
                 booking.time_to = event.dtend
                 booking.counts_toward_quota = plan.counts_toward_quota
+                booking.exceeds_quota = plan.exceeds_quota
                 booking.save(
                     update_fields=[
                         "time_from",
                         "time_to",
                         "counts_toward_quota",
+                        "exceeds_quota",
                         "updated_at",
                     ]
                 )

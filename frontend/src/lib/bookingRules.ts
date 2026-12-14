@@ -13,8 +13,13 @@ export const TOLERANCE_HOURS = 1 / 60;
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
-/** Human-readable duration in whole days and hours, e.g. "1 day 12 hours". */
+/**
+ * Human-readable duration in whole days and hours, e.g. "1 day 12 hours".
+ * A negative balance (an approved overrun of the limit) gets a minus sign and
+ * is rounded up, e.g. "-2 days".
+ */
 export const formatHours = (hours: number, t: Translate): string => {
+  if (hours < -1e-9) return `-${formatHours(Math.ceil(-hours - 1e-9), t)}`;
   const total = Math.max(Math.floor(hours + 1e-9), 0);
   const days = Math.floor(total / 24);
   const rest = total % 24;

@@ -318,9 +318,11 @@ const translations = {
     'bookingRules.hint.endRequired': 'This item has a booking limit, so an end date is required.',
     'bookingRules.hint.shortNotice':
       "Short-notice booking: it doesn't count toward your limit of {{limit}}.",
-    'bookingRules.hint.remaining': 'You have {{remaining}} of {{limit}} left in {{period}}.',
+    'bookingRules.hint.remaining': 'Your balance for {{period}}: {{remaining}} (limit: {{limit}}).',
+    'bookingRules.hint.overLimit':
+      'This request goes beyond your booking limit. You can still send it, but the owner has to approve it. If approved, your balance for {{period}} becomes {{after}}.',
     'bookingRules.hint.overLimitTip':
-      'You can still book this item at short notice, or ask someone else to book it for you.',
+      'Alternatively, book at short notice or ask someone else to book it for you.',
     'bookingRules.hint.shortNoticeRule':
       "Bookings made at most {{duration}} before they start don't count.",
     'bookingRules.hint.splitYear':
@@ -331,6 +333,14 @@ const translations = {
     'booking.bookedForHint': 'Booking on behalf of someone else? Let the owner know who will come.',
     'booking.bookedForPlaceholder': 'e.g. my sister Anna',
     'booking.bookedForLabel': 'Booked for',
+    'booking.exceedsQuota.bookerPending':
+      'This request goes beyond your booking limit and is waiting for the owner to approve it.',
+    'booking.exceedsQuota.bookerApproved':
+      'This booking goes beyond your booking limit; the owner approved it, so your balance is now negative.',
+    'booking.exceedsQuota.ownerPending':
+      "This request goes beyond the booker's booking limit. Approving it overrides the limit and leaves them with a negative balance.",
+    'booking.exceedsQuota.ownerApproved':
+      "This booking goes beyond the booker's booking limit and was approved anyway.",
     'booking.splitPart':
       'Part of a booking that was split because it crosses into a new booking-limit period.',
     'time.perHour': '/h',
@@ -1164,9 +1174,12 @@ const translations = {
       'Dieser Artikel hat ein Buchungslimit, daher ist ein Enddatum nötig.',
     'bookingRules.hint.shortNotice':
       'Kurzfristige Buchung: Sie zählt nicht zu deinem Limit von {{limit}}.',
-    'bookingRules.hint.remaining': 'Du hast in {{period}} noch {{remaining}} von {{limit}} übrig.',
+    'bookingRules.hint.remaining':
+      'Dein Guthaben für {{period}}: {{remaining}} (Limit: {{limit}}).',
+    'bookingRules.hint.overLimit':
+      'Diese Anfrage überschreitet dein Buchungslimit. Du kannst sie trotzdem senden, aber der Eigentümer muss sie genehmigen. Wird sie genehmigt, beträgt dein Guthaben für {{period}} dann {{after}}.',
     'bookingRules.hint.overLimitTip':
-      'Du kannst den Artikel trotzdem kurzfristig buchen oder jemand anderen bitten, ihn für dich zu buchen.',
+      'Alternativ kannst du kurzfristig buchen oder jemand anderen bitten, für dich zu buchen.',
     'bookingRules.hint.shortNoticeRule':
       'Buchungen, die höchstens {{duration}} vor Beginn gemacht werden, zählen nicht.',
     'bookingRules.hint.splitYear':
@@ -1177,6 +1190,14 @@ const translations = {
     'booking.bookedForHint': 'Buchst du für jemand anderen? Sag dem Eigentümer, wer kommt.',
     'booking.bookedForPlaceholder': 'z. B. meine Schwester Anna',
     'booking.bookedForLabel': 'Gebucht für',
+    'booking.exceedsQuota.bookerPending':
+      'Diese Anfrage überschreitet dein Buchungslimit und wartet auf die Genehmigung des Eigentümers.',
+    'booking.exceedsQuota.bookerApproved':
+      'Diese Buchung überschreitet dein Buchungslimit; der Eigentümer hat sie genehmigt, daher ist dein Guthaben jetzt negativ.',
+    'booking.exceedsQuota.ownerPending':
+      'Diese Anfrage überschreitet das Buchungslimit der buchenden Person. Wenn du sie genehmigst, wird das Limit überschrieben und ihr Guthaben wird negativ.',
+    'booking.exceedsQuota.ownerApproved':
+      'Diese Buchung überschreitet das Buchungslimit der buchenden Person und wurde trotzdem genehmigt.',
     'booking.splitPart':
       'Teil einer Buchung, die aufgeteilt wurde, weil sie in einen neuen Limit-Zeitraum reicht.',
     'time.perHour': '/h',
