@@ -268,9 +268,11 @@ const MyBookingsPage = () => {
   const selectedBookingId = bookingIdParam ?? null;
 
   // Pushed, not replaced, so the browser Back button leaves the conversation
-  // the same way the mobile back button does.
+  // the same way the mobile back button does. The current query string is
+  // carried along so the list filters (role, direction, search, …) stay put
+  // while switching between bookings.
   const handleSelectBooking = (id: string) => {
-    navigate(`/bookings/${id}`);
+    navigate({ pathname: `/bookings/${id}`, search: location.search });
   };
 
   // React Router stamps the initial history entry with key 'default', so a
@@ -281,7 +283,7 @@ const MyBookingsPage = () => {
       navigate(-1);
       return;
     }
-    navigate('/bookings', { replace: true });
+    navigate({ pathname: '/bookings', search: location.search }, { replace: true });
   };
 
   // ── controls ───────────────────────────────────────────────────────────────
