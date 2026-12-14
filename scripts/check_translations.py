@@ -180,7 +180,10 @@ def check_frontend() -> None:  # noqa: PLR0912
     namespaces = {key.split(".", 1)[0] for key in en_keys if "." in key}
     dotted_literal = re.compile(r"""(['"])([a-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+)\1""")
     static_t_call = re.compile(
-        r"""(?<![\w$.])t\(\s*(['"])((?:\\.|(?!\1).)*)\1""",
+        # The two alternatives are disjoint (an escape pair, or one character
+        # that is neither a backslash nor the closing quote), so the match
+        # can't backtrack exponentially on long runs of backslashes.
+        r"""(?<![\w$.])t\(\s*(['"])((?:\\.|(?!\1)[^\\\n])*)\1""",
     )
     template_t_call = re.compile(r"""(?<![\w$.])t\(\s*`([^`$]*)\$\{""")
 
