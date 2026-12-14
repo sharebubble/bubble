@@ -3,7 +3,7 @@ import { FieldStates } from '@/hooks/useFieldAutoSave';
 import { type BookingRulesFormData } from '@/lib/bookingRules';
 import { Group, Input, NumberInput, Select, Text } from '@mantine/core';
 import { Check, Loader2 } from 'lucide-react';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 
 type Unit = 'hours' | 'days';
 
@@ -29,8 +29,11 @@ interface DurationInputProps {
   onCommit?: (hours: number | null) => void;
   disabled?: boolean;
   fieldStates?: FieldStates;
-  /** Unit to show by default, from the item's rental period. */
-  defaultUnit: Unit;
+  /**
+   * Unit to show by default, from the item's rental period; null while the
+   * rental period is not known yet (e.g. the item is still loading).
+   */
+  defaultUnit: Unit | null;
   /** Extra controls shown after the unit picker (e.g. the period select). */
   children?: ReactNode;
 }
@@ -40,8 +43,11 @@ const unitFor = (hours: number | '', preferred: Unit): Unit =>
   preferred === 'days' && hours !== '' && hours % 24 !== 0 ? 'hours' : preferred;
 
 /** Hourly items count in hours, daily and weekly items in days. */
-const unitForRentalPeriod = (rentalPeriod?: string): Unit =>
-  rentalPeriod === 'd' || rentalPeriod === 'w' ? 'days' : 'hours';
+const unitForRentalPeriod = (rentalPeriod?: string): Unit | null => {
+  if (rentalPeriod === 'd' || rentalPeriod === 'w') return 'days';
+  if (rentalPeriod === 'h') return 'hours';
+  return null;
+};
 
 const toCommitted = (hours: number | '') => (hours === '' || hours === 0 ? null : hours);
 
@@ -62,15 +68,34 @@ const DurationInput = ({
   children,
 }: DurationInputProps) => {
   const { t } = useLanguage();
-  const [unit, setUnit] = useState<Unit>(() => unitFor(value, defaultUnit));
+  const preferredUnit = defaultUnit ?? 'hours';
+  const [unit, setUnit] = useState<Unit>(() => unitFor(value, preferredUnit));
 
-  // Follow the item's rental period: when it changes, switch the shown unit
-  // (the stored hours stay the same).
+  // Follow the item's rental period: when it changes, switch the unit.
   const [prevDefaultUnit, setPrevDefaultUnit] = useState(defaultUnit);
   if (prevDefaultUnit !== defaultUnit) {
     setPrevDefaultUnit(defaultUnit);
-    setUnit(unitFor(value, defaultUnit));
+    // The rental period arriving with the loaded item is not a change by the
+    // user: show the saved value as it is (whole days in days).
+    setUnit(prevDefaultUnit === null ? unitFor(value, preferredUnit) : preferredUnit);
   }
+  // A whole number of days just converts (48 hours -> 2 days). Anything else
+  // keeps the typed number, like a manual unit change ("4 hours" -> "4 days"),
+  // and that new value is saved. Done in an effect: it updates the parent.
+  const lastDefaultUnit = useRef(defaultUnit);
+  useEffect(() => {
+    const previous = lastDefaultUnit.current;
+    if (previous === defaultUnit) return;
+    lastDefaultUnit.current = defaultUnit;
+    if (previous === null) return;
+    if (defaultUnit === 'days' && value !== '' && value % 24 !== 0) {
+      const hours = value * 24;
+      onChange(hours);
+      onCommit?.(toCommitted(hours));
+    }
+    // Only react to rental period changes, not to every value change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultUnit]);
 
   // When a saved value first arrives (the item loads after mount), show it in
   // the default unit unless it is not a whole number of days. Typing doesn't
@@ -78,7 +103,7 @@ const DurationInput = ({
   const [awaitingValue, setAwaitingValue] = useState(value === '');
   if (awaitingValue && value !== '') {
     setAwaitingValue(false);
-    setUnit(unitFor(value, defaultUnit));
+    setUnit(unitFor(value, preferredUnit));
   }
 
   const factor = unit === 'days' ? 24 : 1;
