@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-04-02 19:52+0000\n"
+"POT-Creation-Date: 2026-12-14 17:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,50 +16,191 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: bubble/bookings/api/serializers.py:76
+#: bubble/bookings/admin.py:46
+#, fuzzy
+#| msgid "Confirmed"
+msgid "Confirmed price"
+msgstr "Bestätigt"
+
+#: bubble/bookings/api/serializers.py:108
 msgid "You already have a pending booking request for this item."
 msgstr "Sie haben bereits eine ausstehende Buchungsanfrage für diesen Artikel."
 
-#: bubble/bookings/api/serializers.py:90
+#: bubble/bookings/api/serializers.py:122
 msgid "Offer can only be set for pending bookings."
 msgstr "Ein Angebot kann nur für ausstehende Buchungen gesetzt werden."
 
-#: bubble/bookings/api/serializers.py:101
+#: bubble/bookings/api/serializers.py:133
 msgid "Counter-offer can only be set for pending bookings."
 msgstr "Ein Gegenangebot kann nur für ausstehende Buchungen gesetzt werden."
 
-#: bubble/bookings/api/serializers.py:117
+#: bubble/bookings/api/serializers.py:234
+msgid "A booking requires a start time."
+msgstr ""
+
+#: bubble/bookings/api/serializers.py:247
+msgid "Use the confirm-received action to start a rental."
+msgstr ""
+
+#: bubble/bookings/api/serializers.py:263
+msgid "This booking has already ended and can no longer be cancelled."
+msgstr ""
+
+#: bubble/bookings/api/serializers.py:273
+msgid "A running rental is ended by returning the item."
+msgstr ""
+
+#: bubble/bookings/api/serializers.py:287
 msgid "Invalid status change."
 msgstr "Ungültige Statusänderung."
 
-#: bubble/bookings/api/serializers.py:127
+#: bubble/bookings/api/serializers.py:297
 msgid "You cannot set an offer if you're not the owner."
 msgstr "Sie können kein Angebot setzen, wenn Sie nicht der Eigentümer sind."
 
-#: bubble/bookings/api/serializers.py:137
+#: bubble/bookings/api/serializers.py:307
 msgid "You cannot set a counter-offer on your own booking."
 msgstr "Sie können kein Gegenangebot für Ihre eigene Buchung setzen."
 
-#: bubble/bookings/api/views.py:104
+#: bubble/bookings/api/views.py:65
+msgid ""
+"This item is already rented out or has an open rental for the requested "
+"period. Please choose a different time."
+msgstr ""
+
+#: bubble/bookings/api/views.py:220
 #, python-brace-format
 msgid "Booking request created for {offer}"
 msgstr "Buchungsanfrage erstellt für {offer}"
 
-#: bubble/bookings/api/views.py:115
+#: bubble/bookings/api/views.py:225
+#, python-brace-format
+msgid ""
+"(part {index} of {count}: the booking crosses into a new booking-limit "
+"period and was split)"
+msgstr ""
+"(Teil {index} von {count}: Die Buchung reicht in einen neuen Zeitraum des "
+"Buchungslimits und wurde aufgeteilt)"
+
+#: bubble/bookings/api/views.py:249 bubble/bookings/api/views.py:368
 #, python-brace-format
 msgid "Booking status updated to {status}"
 msgstr "Buchungs-Status aktualisiert: {status}"
 
-#: bubble/bookings/api/views.py:119
+#: bubble/bookings/api/views.py:253
 #, python-brace-format
 msgid "Booking updated: {fields_updated}"
 msgstr "Buchung aktualisiert: {fields_updated}"
 
-#: bubble/bookings/api/views.py:162
+#: bubble/bookings/api/views.py:294
+msgid "Unknown item."
+msgstr "Unbekannter Artikel."
+
+#: bubble/bookings/api/views.py:301
+msgid "Invalid date/time."
+msgstr "Ungültiges Datum/Uhrzeit."
+
+#: bubble/bookings/api/views.py:393
+msgid "Only the booker can confirm they received the item."
+msgstr ""
+
+#: bubble/bookings/api/views.py:397
+msgid "The item can only be confirmed as received for a confirmed booking."
+msgstr ""
+
+#: bubble/bookings/api/views.py:413
+msgid "Fulfillment is not supported for this listing type."
+msgstr ""
+
+#: bubble/bookings/api/views.py:423
+#, fuzzy
+#| msgid "Item '%(name)s' has been activated."
+msgid "Item confirmed as received."
+msgstr "Artikel '%(name)s' wurde aktiviert."
+
+#: bubble/bookings/api/views.py:440
+msgid "Only the item owner can confirm the item was returned."
+msgstr ""
+
+#: bubble/bookings/api/views.py:444
+msgid "Only an in-progress rental can be confirmed as returned."
+msgstr ""
+
+#: bubble/bookings/api/views.py:459
+msgid "Item confirmed as returned."
+msgstr ""
+
+#: bubble/bookings/api/views.py:480
+msgid "Only the booker or the item owner can return the item."
+msgstr ""
+
+#: bubble/bookings/api/views.py:484
+msgid "Only a running rental without an end date can be returned."
+msgstr ""
+
+#: bubble/bookings/api/views.py:487
+#, fuzzy
+#| msgid "Item returned via QR code."
+msgid "Item returned."
+msgstr "Gegenstand per QR-Code zurückgegeben."
+
+#: bubble/bookings/api/views.py:522
 msgid "Only 'is_read' field can be updated."
 msgstr "Nur das Feld 'is_read' kann aktualisiert werden."
 
-#: bubble/bookings/models.py:20
+#: bubble/bookings/limits.py:159
+msgid "per month"
+msgstr "pro Monat"
+
+#: bubble/bookings/limits.py:160
+msgid "per year"
+msgstr "pro Jahr"
+
+#: bubble/bookings/limits.py:189
+#, python-format
+msgid "%(n)d day"
+msgid_plural "%(n)d days"
+msgstr[0] "%(n)d Tag"
+msgstr[1] "%(n)d Tage"
+
+#: bubble/bookings/limits.py:191
+#, python-format
+msgid "%(n)d hour"
+msgid_plural "%(n)d hours"
+msgstr[0] "%(n)d Stunde"
+msgstr[1] "%(n)d Stunden"
+
+#: bubble/bookings/limits.py:292
+#, python-format
+msgid "Bookings for this item must last at least %(duration)s."
+msgstr "Buchungen für diesen Artikel müssen mindestens %(duration)s dauern."
+
+#: bubble/bookings/limits.py:331
+msgid "This item has a booking limit, so every booking needs an end time."
+msgstr ""
+"Dieser Artikel hat ein Buchungslimit, daher braucht jede Buchung ein Ende."
+
+#: bubble/bookings/limits.py:344
+msgid ""
+"This booking crosses into a new booking-limit period. Please make a separate "
+"booking for each period."
+msgstr ""
+"Diese Buchung reicht in einen neuen Zeitraum des Buchungslimits. Bitte mache "
+"für jeden Zeitraum eine eigene Buchung."
+
+#: bubble/bookings/limits.py:370
+#, python-format
+msgid ""
+"This request goes beyond the booking limit of %(limit)s %(per)s "
+"(%(remaining)s left in %(period)s) and needs the owner's approval. If "
+"approved, the booker's balance for %(period)s becomes %(after)s."
+msgstr ""
+"Diese Anfrage überschreitet das Buchungslimit (%(limit)s %(per)s, in "
+"%(period)s noch %(remaining)s übrig) und muss vom Eigentümer genehmigt "
+"werden. Wird sie genehmigt, beträgt das Guthaben der buchenden Person für "
+"%(period)s dann %(after)s."
+
+#: bubble/bookings/models.py:20 bubble/federation/models.py:391
 msgid "Pending"
 msgstr "Ausstehend"
 
@@ -79,114 +220,274 @@ msgstr "Abgeschlossen"
 msgid "Rejected"
 msgstr "Abgelehnt"
 
-#: bubble/bookings/models.py:45
+#: bubble/bookings/models.py:25
+#, fuzzy
+#| msgid "AI Processing in Progress"
+msgid "In Progress"
+msgstr "KI-Verarbeitung läuft"
+
+#: bubble/bookings/models.py:48 bubble/federation/models.py:249
 msgid "Status"
 msgstr "Status"
 
-#: bubble/bookings/models.py:55
+#: bubble/bookings/models.py:58
+msgid "Local user who made this booking. Null when booker is a remote actor."
+msgstr ""
+
+#: bubble/bookings/models.py:63
 msgid "Time From"
 msgstr "Von"
 
-#: bubble/bookings/models.py:57
+#: bubble/bookings/models.py:65
 msgid "Time To"
 msgstr "Bis"
 
-#: bubble/bookings/models.py:64
+#: bubble/bookings/models.py:72
 msgid "Offer"
 msgstr "Angebot"
 
-#: bubble/bookings/models.py:65
+#: bubble/bookings/models.py:73
 msgid "Offered price for the booking"
 msgstr "Angebotener Preis für die Buchung"
 
-#: bubble/bookings/models.py:72
+#: bubble/bookings/models.py:80
 msgid "Counter Offer"
 msgstr "Gegenangebot"
 
-#: bubble/bookings/models.py:73
+#: bubble/bookings/models.py:81
 msgid "Counter offer price for the booking"
 msgstr "Gegenangebotspreis für die Buchung"
 
-#: bubble/bookings/signals.py:87
+#: bubble/bookings/models.py:99
+msgid "Set when the booker is a remote federated actor."
+msgstr ""
+
+#: bubble/bookings/models.py:107
+msgid "ActivityPub object URI for this booking."
+msgstr ""
+
+#: bubble/bookings/models.py:114
+msgid "Booked for"
+msgstr "Gebucht für"
+
+#: bubble/bookings/models.py:116
+msgid ""
+"Optional note on who will actually use the item, e.g. when booking on behalf "
+"of someone else."
+msgstr ""
+"Optionaler Hinweis, wer den Artikel tatsächlich nutzt, z. B. wenn für jemand "
+"anderen gebucht wird."
+
+#: bubble/bookings/models.py:122
+msgid "Counts toward booking limit"
+msgstr "Zählt zum Buchungslimit"
+
+#: bubble/bookings/models.py:124
+msgid ""
+"False when the booking was made at short notice and is therefore exempt from "
+"the item's booking limit."
+msgstr ""
+"Falsch, wenn die Buchung kurzfristig gemacht wurde und daher nicht zum "
+"Buchungslimit des Artikels zählt."
+
+#: bubble/bookings/models.py:130
+msgid "Exceeds booking limit"
+msgstr "Überschreitet Buchungslimit"
+
+#: bubble/bookings/models.py:132
+msgid ""
+"The booking goes beyond the booker's booking limit. It is never auto-"
+"confirmed; an owner or co-owner can still approve it, which leaves the "
+"booker with a negative balance."
+msgstr ""
+"Die Buchung überschreitet das Buchungslimit der buchenden Person. Sie wird "
+"nie automatisch bestätigt; ein Eigentümer oder Miteigentümer kann sie "
+"trotzdem genehmigen, wodurch das Guthaben der buchenden Person negativ wird."
+
+#: bubble/bookings/models.py:143
+msgid "Split from"
+msgstr "Aufgeteilt aus"
+
+#: bubble/bookings/models.py:145
+msgid ""
+"Set on the later parts of a booking that was split because it crossed into a "
+"new booking-limit period."
+msgstr ""
+"Gesetzt bei den späteren Teilen einer Buchung, die aufgeteilt wurde, weil "
+"sie in einen neuen Zeitraum des Buchungslimits reichte."
+
+#: bubble/bookings/models.py:263
+msgid "Local sender. Null when sender is a remote actor."
+msgstr ""
+
+#: bubble/bookings/models.py:272
+msgid "Set when the message sender is a remote federated actor."
+msgstr ""
+
+#: bubble/bookings/models.py:279
+msgid "ActivityPub object URI for this message."
+msgstr ""
+
+#: bubble/bookings/quick_rent.py:126
+msgid "This item cannot be rented via QR code."
+msgstr "Dieser Gegenstand kann nicht per QR-Code ausgeliehen werden."
+
+#: bubble/bookings/quick_rent.py:128
+msgid "This item is currently not available for rent."
+msgstr "Dieser Gegenstand kann gerade nicht ausgeliehen werden."
+
+#: bubble/bookings/quick_rent.py:139
+msgid "Item returned via QR code."
+msgstr "Gegenstand per QR-Code zurückgegeben."
+
+#: bubble/bookings/quick_rent.py:160
+msgid "This item is already reserved by someone else."
+msgstr "Dieser Gegenstand ist bereits von jemand anderem reserviert."
+
+#: bubble/bookings/quick_rent.py:164 bubble/core/test_websocket_signals.py:37
+msgid "Item rented via QR code."
+msgstr "Gegenstand per QR-Code ausgeliehen."
+
+#: bubble/bookings/signals.py:42
+#, fuzzy
+#| msgid "Remove image"
+msgid "Remote user"
+msgstr "Bild entfernen"
+
+#: bubble/bookings/signals.py:125
 msgid "A new booking has been created for your item."
 msgstr "Eine neue Buchung wurde für Ihren Artikel erstellt."
+
+#: bubble/books/api/filters.py:27 bubble/items/api/filters.py:79
+msgid "Search"
+msgstr "Suchen"
+
+#: bubble/books/api/filters.py:29
+msgid ""
+"Free-text search over title, description, author, publisher, topic and ISBN. "
+"All terms must match; use \"quotes\" to search for a phrase. Accents are "
+"ignored and misspelled terms still match similar titles. Results are ranked "
+"with title matches first and approximate matches last."
+msgstr ""
 
 #: bubble/books/services.py:57
 #, python-format
 msgid "Invalid ISBN format: %(isbn)s"
 msgstr "Ungültiges ISBN-Format: %(isbn)s"
 
-#: bubble/collections/api/serializers.py:104
+#: bubble/caldav/api/views.py:97
+#, fuzzy
+#| msgid "Your active items"
+msgid "You cannot view this item."
+msgstr "Ihre aktiven Artikel"
+
+#: bubble/caldav/api/views.py:160
+#, fuzzy
+#| msgid "Item ID not found"
+msgid "You cannot view this collection."
+msgstr "Artikel-ID nicht gefunden"
+
+#: bubble/caldav/models.py:42
+#, fuzzy
+#| msgid "Item name"
+msgid "Item feed"
+msgstr "Artikelname"
+
+#: bubble/caldav/models.py:43
+#, fuzzy
+#| msgid "Actions"
+msgid "Collection feed"
+msgstr "Aktionen"
+
+#: bubble/caldav/models.py:44
+#, fuzzy
+#| msgid "Personal info"
+msgid "Personal CalDAV"
+msgstr "Persönliche Informationen"
+
+#: bubble/caldav/models.py:56
+msgid "Non-guessable secret embedded in the calendar URL."
+msgstr ""
+
+#: bubble/caldav/models.py:193
+msgid "Client-chosen .ics file name within the calendar collection."
+msgstr ""
+
+#: bubble/collections/api/serializers.py:106
 #, fuzzy
 #| msgid "You already have a pending booking request for this item."
 msgid "You don't have permission to add this item."
 msgstr "Sie haben bereits eine ausstehende Buchungsanfrage für diesen Artikel."
 
-#: bubble/collections/api/serializers.py:117 bubble/collections/models.py:105
+#: bubble/collections/api/serializers.py:119 bubble/collections/models.py:131
 #, fuzzy
 #| msgid "This username has already been taken."
 msgid "This item is already in the collection."
 msgstr "Dieser Benutzername ist bereits vergeben."
 
-#: bubble/collections/api/serializers.py:212
+#: bubble/collections/api/serializers.py:167
+msgid "Slug may not be in the form of a UUID."
+msgstr ""
+
+#: bubble/collections/api/serializers.py:237
 msgid "Either user_id or group_id must be provided."
 msgstr ""
 
-#: bubble/collections/api/serializers.py:217
+#: bubble/collections/api/serializers.py:242
 msgid "Cannot specify both user_id and group_id."
 msgstr ""
 
-#: bubble/collections/api/serializers.py:226
+#: bubble/collections/api/serializers.py:251
 #, fuzzy
 #| msgid "Item ID not found"
 msgid "User not found."
 msgstr "Artikel-ID nicht gefunden"
 
-#: bubble/collections/api/serializers.py:235
+#: bubble/collections/api/serializers.py:260
 #, fuzzy
 #| msgid "Item ID not found"
 msgid "Group not found."
 msgstr "Artikel-ID nicht gefunden"
 
-#: bubble/collections/api/serializers.py:247
+#: bubble/collections/api/serializers.py:272
 msgid "Cannot remove owner permissions from the collection creator."
 msgstr ""
 
-#: bubble/collections/api/views.py:96 bubble/collections/api/views.py:172
+#: bubble/collections/api/views.py:116 bubble/collections/api/views.py:192
 #, fuzzy
 #| msgid "Item ID not found"
 msgid "Item not found"
 msgstr "Artikel-ID nicht gefunden"
 
-#: bubble/collections/api/views.py:115 bubble/collections/api/views.py:224
+#: bubble/collections/api/views.py:135 bubble/collections/api/views.py:244
 msgid "item_ids must be a list"
 msgstr ""
 
-#: bubble/collections/api/views.py:133
+#: bubble/collections/api/views.py:153
 msgid "Invalid item ID"
 msgstr ""
 
-#: bubble/collections/api/views.py:140
+#: bubble/collections/api/views.py:160
 msgid "Item not found or not accessible"
 msgstr ""
 
-#: bubble/collections/api/views.py:153
+#: bubble/collections/api/views.py:173
 msgid "Item already in collection"
 msgstr ""
 
-#: bubble/collections/api/views.py:212
+#: bubble/collections/api/views.py:232
 #, fuzzy
 #| msgid "Item ID not found"
 msgid "Item not found in collection"
 msgstr "Artikel-ID nicht gefunden"
 
-#: bubble/collections/api/views.py:266
+#: bubble/collections/api/views.py:286
 #, fuzzy
 #| msgid "Item updated successfully!"
 msgid "Permission updated successfully"
 msgstr "Artikel erfolgreich aktualisiert!"
 
-#: bubble/collections/api/views.py:393
+#: bubble/collections/api/views.py:413
 msgid "You don't have permission to add items to this collection"
 msgstr ""
 
@@ -196,25 +497,57 @@ msgstr ""
 msgid "Collections"
 msgstr "Aktionen"
 
-#: bubble/collections/models.py:96
+#: bubble/collections/models.py:39
+msgid ""
+"URL-friendly identifier. Generated from the name by default, but can be "
+"customised."
+msgstr ""
+
+#: bubble/collections/models.py:122
 msgid "Optional note about this item"
 msgstr ""
 
-#: bubble/collections/models.py:117
+#: bubble/collections/models.py:143
 #, fuzzy
 #| msgid "Item name"
 msgid "Item added"
 msgstr "Artikelname"
 
-#: bubble/collections/models.py:118
+#: bubble/collections/models.py:144
 #, fuzzy
 #| msgid "Item name"
 msgid "Item removed"
 msgstr "Artikelname"
 
-#: bubble/collections/models.py:136
+#: bubble/collections/models.py:162
 msgid "Snapshot of item name at event time"
 msgstr ""
+
+#: bubble/comments/api/serializers.py:51
+msgid "Comment must not be empty."
+msgstr ""
+
+#: bubble/comments/api/serializers.py:58
+#, python-format
+msgid "Rating must be between %(min)d and %(max)d."
+msgstr ""
+
+#: bubble/comments/api/serializers.py:68
+msgid "You cannot comment on this item."
+msgstr ""
+
+#: bubble/comments/models.py:34
+msgid "The comment text, e.g. a question or shared experience."
+msgstr ""
+
+#: bubble/comments/models.py:40
+msgid "Optional star rating from 1 to 5."
+msgstr ""
+
+#: bubble/core/templates/admin/autocomplete_list_filter.html:3
+#, python-format
+msgid " By %(filter_title)s "
+msgstr " Nach %(filter_title)s "
 
 #: bubble/core/templates/allauth/layouts/entrance.html:13
 msgid "Sign In"
@@ -339,11 +672,39 @@ msgstr "Keine Mitglieder gefunden"
 msgid "There are no members in the community yet."
 msgstr "Es gibt noch keine Mitglieder in der Gemeinschaft."
 
+#: bubble/core/test_websocket_signals.py:52
+msgid "Hello"
+msgstr ""
+
+#: bubble/core/test_websocket_signals.py:53
+#, fuzzy
+#| msgid "Notification: %(event_type)s"
+msgid "Notification title"
+msgstr "Benachrichtigung: %(event_type)s"
+
 #: bubble/core/views.py:30
 #, fuzzy
 #| msgid "Item updated successfully!"
 msgid "Theme updated successfully"
 msgstr "Artikel erfolgreich aktualisiert!"
+
+#: bubble/favorites/api/serializers.py:31
+#, fuzzy
+#| msgid "You cannot set an offer if you're not the owner."
+msgid "You cannot favorite an item you are not allowed to see."
+msgstr "Sie können kein Angebot setzen, wenn Sie nicht der Eigentümer sind."
+
+#: bubble/favorites/models.py:73
+#, fuzzy
+#| msgid "Favorite updated"
+msgid "Favorite item"
+msgstr "Favorit aktualisiert"
+
+#: bubble/favorites/models.py:74
+#, fuzzy
+#| msgid "Favorites"
+msgid "Favorite items"
+msgstr "Favoriten"
 
 #: bubble/favorites/templates/favorites/user_favorites.html:15
 msgid "My Favorites"
@@ -415,265 +776,911 @@ msgstr "Aus Favoriten entfernen"
 msgid "Favorite deleted successfully"
 msgstr "Favorit erfolgreich gelöscht!"
 
+#: bubble/federation/admin.py:36
+msgid "Allow selected instances"
+msgstr ""
+
+#: bubble/federation/admin.py:39
+#, fuzzy, python-format
+#| msgid "images allowed."
+msgid "%d instance(s) allowed."
+msgstr "Bilder erlaubt."
+
+#: bubble/federation/admin.py:41
+msgid "Allow selected instances and backfill their catalog"
+msgstr ""
+
+#: bubble/federation/admin.py:58
+#, python-format
+msgid "Backfill queued for %(domain)s."
+msgstr ""
+
+#: bubble/federation/admin.py:63
+#, python-format
+msgid "%d instance(s) allowed, %d backfill(s) queued."
+msgstr ""
+
+#: bubble/federation/admin.py:67
+msgid "Block selected instances"
+msgstr ""
+
+#: bubble/federation/admin.py:70
+#, python-format
+msgid "%d instance(s) blocked."
+msgstr ""
+
+#: bubble/federation/models.py:24
+#, fuzzy
+#| msgid "Pending"
+msgid "Pending review"
+msgstr "Ausstehend"
+
+#: bubble/federation/models.py:25
+msgid "Allowed"
+msgstr ""
+
+#: bubble/federation/models.py:26
+msgid "Blocked"
+msgstr ""
+
+#: bubble/federation/models.py:35
+msgid "Domain"
+msgstr ""
+
+#: bubble/federation/models.py:36
+msgid "Bare domain name, e.g. 'other.bubble.example'"
+msgstr ""
+
+#: bubble/federation/models.py:38
+msgid "Software"
+msgstr ""
+
+#: bubble/federation/models.py:40
+msgid "Software version"
+msgstr ""
+
+#: bubble/federation/models.py:42
+msgid "NodeInfo URL"
+msgstr ""
+
+#: bubble/federation/models.py:47
+msgid "Allowlist state"
+msgstr ""
+
+#: bubble/federation/models.py:52 bubble/federation/models.py:111
+msgid "Shared inbox URL"
+msgstr ""
+
+#: bubble/federation/models.py:53
+msgid "Populated when the instance actor is fetched."
+msgstr ""
+
+#: bubble/federation/models.py:60
+msgid "Catalog / outbox URL"
+msgstr ""
+
+#: bubble/federation/models.py:62
+msgid ""
+"Paginated ActivityPub outbox or collection URL used for backfill. Auto-"
+"populated from the instance actor when left empty."
+msgstr ""
+
+#: bubble/federation/models.py:66
+#, fuzzy
+#| msgid "First"
+msgid "First seen"
+msgstr "Erste"
+
+#: bubble/federation/models.py:67
+#, fuzzy
+#| msgid "Last"
+msgid "Last seen"
+msgstr "Letzte"
+
+#: bubble/federation/models.py:70
+#, fuzzy
+#| msgid "Remove image"
+msgid "Remote instance"
+msgstr "Bild entfernen"
+
+#: bubble/federation/models.py:71
+#, fuzzy
+#| msgid "Remove image"
+msgid "Remote instances"
+msgstr "Bild entfernen"
+
+#: bubble/federation/models.py:90
+msgid "AP actor ID"
+msgstr ""
+
+#: bubble/federation/models.py:96 bubble/federation/models.py:230
+msgid "Instance"
+msgstr ""
+
+#: bubble/federation/models.py:101
+#, fuzzy
+#| msgid "All types"
+msgid "Actor type"
+msgstr "Alle Typen"
+
+#: bubble/federation/models.py:102
+msgid "AP type: Person, Application, Service, etc."
+msgstr ""
+
+#: bubble/federation/models.py:105
+#, fuzzy
+#| msgid "Your username"
+msgid "Preferred username"
+msgstr "Ihr Benutzername"
+
+#: bubble/federation/models.py:107
+msgid "Display name"
+msgstr ""
+
+#: bubble/federation/models.py:108
+msgid "Summary / bio"
+msgstr ""
+
+#: bubble/federation/models.py:109
+msgid "Inbox URL"
+msgstr ""
+
+#: bubble/federation/models.py:114
+msgid "Outbox URL"
+msgstr ""
+
+#: bubble/federation/models.py:116 bubble/federation/models.py:157
+#: bubble/federation/models.py:179
+msgid "Public key (PEM)"
+msgstr ""
+
+#: bubble/federation/models.py:118
+msgid "Avatar URL"
+msgstr ""
+
+#: bubble/federation/models.py:121
+msgid "Profile HTML URL"
+msgstr ""
+
+#: bubble/federation/models.py:123
+msgid "Last fetched at"
+msgstr ""
+
+#: bubble/federation/models.py:124 bubble/federation/models.py:256
+#, fuzzy
+#| msgid "Delete"
+msgid "Deleted"
+msgstr "Löschen"
+
+#: bubble/federation/models.py:127 bubble/federation/models.py:224
+#: bubble/federation/models.py:299
+msgid "Remote actor"
+msgstr ""
+
+#: bubble/federation/models.py:128
+msgid "Remote actors"
+msgstr ""
+
+#: bubble/federation/models.py:155
+#, fuzzy
+#| msgid "Users"
+msgid "User"
+msgstr "Benutzer"
+
+#: bubble/federation/models.py:160 bubble/federation/models.py:181
+msgid "Private key (encrypted)"
+msgstr ""
+
+#: bubble/federation/models.py:161
+msgid "Fernet-encrypted RSA private key, base64-encoded."
+msgstr ""
+
+#: bubble/federation/models.py:166
+msgid "Local actor key"
+msgstr ""
+
+#: bubble/federation/models.py:167
+msgid "Local actor keys"
+msgstr ""
+
+#: bubble/federation/models.py:186
+msgid "Instance actor key"
+msgstr ""
+
+#: bubble/federation/models.py:187
+msgid "Instance actor keys"
+msgstr ""
+
+#: bubble/federation/models.py:218
+msgid "AP item ID"
+msgstr ""
+
+#: bubble/federation/models.py:232 bubble/users/forms.py:53
+msgid "Name"
+msgstr "Name"
+
+#: bubble/federation/models.py:233
+msgid "Description"
+msgstr "Beschreibung"
+
+#: bubble/federation/models.py:234
+msgid "Category"
+msgstr "Kategorie"
+
+#: bubble/federation/models.py:236
+#, fuzzy
+#| msgid "All types"
+msgid "Sales type"
+msgstr "Alle Typen"
+
+#: bubble/federation/models.py:243
+msgid "Price"
+msgstr "Preis"
+
+#: bubble/federation/models.py:246
+msgid "Currency"
+msgstr ""
+
+#: bubble/federation/models.py:248
+#, fuzzy
+#| msgid "Condition:"
+msgid "Condition"
+msgstr "Zustand:"
+
+#: bubble/federation/models.py:251
+msgid "Properties"
+msgstr ""
+
+#: bubble/federation/models.py:253 bubble/federation/models.py:374
+msgid "Raw JSON-LD"
+msgstr ""
+
+#: bubble/federation/models.py:258
+#, fuzzy
+#| msgid "Delete Item"
+msgid "Deleted at"
+msgstr "Artikel löschen"
+
+#: bubble/federation/models.py:262 bubble/federation/models.py:277
+#, fuzzy
+#| msgid "Create Item"
+msgid "Remote item"
+msgstr "Artikel erstellen"
+
+#: bubble/federation/models.py:263
+#, fuzzy
+#| msgid "Create Item"
+msgid "Remote items"
+msgstr "Artikel erstellen"
+
+#: bubble/federation/models.py:279
+msgid "Ordering"
+msgstr ""
+
+#: bubble/federation/models.py:280
+msgid "Image URL"
+msgstr ""
+
+#: bubble/federation/models.py:281
+msgid "Alt text"
+msgstr ""
+
+#: bubble/federation/models.py:285
+#, fuzzy
+#| msgid "Remove image"
+msgid "Remote item image"
+msgstr "Bild entfernen"
+
+#: bubble/federation/models.py:286
+#, fuzzy
+#| msgid "Remove image"
+msgid "Remote item images"
+msgstr "Bild entfernen"
+
+#: bubble/federation/models.py:305 bubble/items/qr_pdf.py:76
+msgid "Item"
+msgstr "Gegenstand"
+
+#: bubble/federation/models.py:311
+#, fuzzy
+#| msgid "Remove from favorites"
+msgid "Remote favorite"
+msgstr "Aus Favoriten entfernen"
+
+#: bubble/federation/models.py:312
+#, fuzzy
+#| msgid "Remove from favorites"
+msgid "Remote favorites"
+msgstr "Aus Favoriten entfernen"
+
+#: bubble/federation/models.py:325
+msgid "Follower actor ID"
+msgstr ""
+
+#: bubble/federation/models.py:328
+msgid "Followee actor ID"
+msgstr ""
+
+#: bubble/federation/models.py:330
+msgid "Accepted"
+msgstr ""
+
+#: bubble/federation/models.py:335
+msgid "Follow"
+msgstr ""
+
+#: bubble/federation/models.py:336
+msgid "Follows"
+msgstr ""
+
+#: bubble/federation/models.py:344
+msgid "Received"
+msgstr ""
+
+#: bubble/federation/models.py:345
+msgid "Processing"
+msgstr "Verarbeitung"
+
+#: bubble/federation/models.py:346
+#, fuzzy
+#| msgid "Processing"
+msgid "Processed"
+msgstr "Verarbeitung"
+
+#: bubble/federation/models.py:347 bubble/federation/models.py:393
+msgid "Failed"
+msgstr "Fehlgeschlagen"
+
+#: bubble/federation/models.py:348
+msgid "Ignored"
+msgstr ""
+
+#: bubble/federation/models.py:361
+msgid "AP activity ID"
+msgstr ""
+
+#: bubble/federation/models.py:363 bubble/federation/models.py:403
+#, fuzzy
+#| msgid "Active Items"
+msgid "Activity type"
+msgstr "Aktive Artikel"
+
+#: bubble/federation/models.py:364
+msgid "Actor URI"
+msgstr ""
+
+#: bubble/federation/models.py:367
+#, fuzzy
+#| msgid "Processing"
+msgid "Processed at"
+msgstr "Verarbeitung"
+
+#: bubble/federation/models.py:375
+msgid "Error"
+msgstr "Fehler"
+
+#: bubble/federation/models.py:378
+#, fuzzy
+#| msgid "Your active items"
+msgid "Inbound activity"
+msgstr "Ihre aktiven Artikel"
+
+#: bubble/federation/models.py:379
+#, fuzzy
+#| msgid "Your active items"
+msgid "Inbound activities"
+msgstr "Ihre aktiven Artikel"
+
+#: bubble/federation/models.py:392
+msgid "Delivered"
+msgstr ""
+
+#: bubble/federation/models.py:394
+msgid "Dead (max retries exceeded)"
+msgstr ""
+
+#: bubble/federation/models.py:402
+msgid "Activity ID (URI)"
+msgstr ""
+
+#: bubble/federation/models.py:405
+msgid "Payload"
+msgstr ""
+
+#: bubble/federation/models.py:407
+msgid "Recipient inbox URL"
+msgstr ""
+
+#: bubble/federation/models.py:411
+msgid "Signing actor URI"
+msgstr ""
+
+#: bubble/federation/models.py:414
+msgid "Attempt count"
+msgstr ""
+
+#: bubble/federation/models.py:417
+msgid "Next attempt at"
+msgstr ""
+
+#: bubble/federation/models.py:424
+msgid "Last error"
+msgstr ""
+
+#: bubble/federation/models.py:429
+msgid "Outbound delivery"
+msgstr ""
+
+#: bubble/federation/models.py:430
+msgid "Outbound deliveries"
+msgstr ""
+
+#: bubble/federation/tasks.py:474
+#, fuzzy
+#| msgid "A new booking has been created for your item."
+msgid "A new booking has been created for your item (via federation)."
+msgstr "Eine neue Buchung wurde für Ihren Artikel erstellt."
+
 #: bubble/items/admin.py:53
 msgid "Item Details"
 msgstr "Artikel-Details"
 
-#: bubble/items/admin.py:64
+#: bubble/items/admin.py:65
 #, fuzzy
 #| msgid "Internal Options"
 msgid "Rental Options"
 msgstr "Interne Optionen"
 
-#: bubble/items/admin.py:74
+#: bubble/items/admin.py:75
+msgid "Booking Rules"
+msgstr "Buchungsregeln"
+
+#: bubble/items/admin.py:86
 #, fuzzy
 #| msgid "Additional Information"
 msgid "Additional Data"
 msgstr "Zusätzliche Informationen"
 
-#: bubble/items/admin.py:80
+#: bubble/items/admin.py:92
 msgid "Internal Options"
 msgstr "Interne Optionen"
 
-#: bubble/items/admin.py:87
+#: bubble/items/admin.py:99
 msgid "Timestamps"
 msgstr "Zeitstempel"
 
-#: bubble/items/api/serializers.py:13
+#: bubble/items/api/filters.py:81
+msgid ""
+"Free-text search over title and description. All terms must match; use "
+"\"quotes\" to search for a phrase. Accents are ignored and misspelled terms "
+"still match similar titles. Results are ranked with title matches first and "
+"approximate matches last."
+msgstr ""
+
+#: bubble/items/api/serializers.py:47
 msgid "You can only create images for items you own."
 msgstr "Sie können nur Bilder für Artikel erstellen, die Sie besitzen."
 
-#: bubble/items/api/serializers.py:144
+#: bubble/items/api/serializers.py:216
 msgid "Price must be greater than 0 if provided."
 msgstr ""
 
-#: bubble/items/api/serializers.py:156
+#: bubble/items/api/serializers.py:228
 #, python-format
 msgid "Price must be empty for '%(type)s' items."
 msgstr ""
 
-#: bubble/items/api/serializers.py:170
+#: bubble/items/api/serializers.py:244
+msgid ""
+"A booking limit cannot be combined with open-ended rentals. Turn off open-"
+"ended rentals first."
+msgstr ""
+"Ein Buchungslimit kann nicht mit offenen Mieten kombiniert werden. Schalte "
+"offene Mieten zuerst aus."
+
+#: bubble/items/api/serializers.py:257
 #, python-format
 msgid "Status '%(status)s' is not valid for listing type '%(sales_type)s'."
 msgstr ""
 
-#: bubble/items/api/views.py:192
+#: bubble/items/api/views.py:491
 msgid "Item has no images to analyze."
 msgstr "Der Artikel hat keine Bilder zur Analyse."
 
-#: bubble/items/api/views.py:246
+#: bubble/items/api/views.py:563
+msgid ""
+"QR code rental is only available for rental items with self-service (auto-"
+"approved) and open-ended rentals enabled."
+msgstr ""
+"Ausleihen per QR-Code ist nur für Mietgegenstände mit aktivierter "
+"Selbstbedienung (automatische Bestätigung) und offenem Mietende möglich."
+
+#: bubble/items/api/views.py:579
 msgid "Only the item owner can manage co-owners and viewers."
 msgstr ""
 
-#: bubble/items/api/views.py:294 bubble/items/api/views.py:309
-#: bubble/items/api/views.py:358 bubble/items/api/views.py:371
+#: bubble/items/api/views.py:627 bubble/items/api/views.py:642
+#: bubble/items/api/views.py:691 bubble/items/api/views.py:704
 msgid "Provide 'user' or 'group'."
 msgstr ""
 
-#: bubble/items/models.py:24
+#: bubble/items/models.py:25
 msgid "New"
 msgstr "Neu"
 
-#: bubble/items/models.py:25
+#: bubble/items/models.py:26
 msgid "Used"
 msgstr "Gebraucht"
 
-#: bubble/items/models.py:26
+#: bubble/items/models.py:27
 msgid "Broken"
 msgstr "Kaputt"
 
-#: bubble/items/models.py:30
+#: bubble/items/models.py:31
 msgid "Draft"
 msgstr "Entwurf"
 
-#: bubble/items/models.py:31
+#: bubble/items/models.py:32
 msgid "Available"
 msgstr "Verfügbar"
 
-#: bubble/items/models.py:32
+#: bubble/items/models.py:33
 msgid "Reserved"
 msgstr "Reserviert"
 
-#: bubble/items/models.py:33
+#: bubble/items/models.py:34
 #, fuzzy
 #| msgid "Rent"
 msgid "Rented"
 msgstr "Vermietet"
 
-#: bubble/items/models.py:34
+#: bubble/items/models.py:35
 msgid "Sold"
 msgstr "Verkauft"
 
-#: bubble/items/models.py:53
+#: bubble/items/models.py:36
+msgid "Archived"
+msgstr ""
+
+#: bubble/items/models.py:77
 msgid "Hourly"
 msgstr "Stündlich"
 
-#: bubble/items/models.py:54
+#: bubble/items/models.py:78
 msgid "Daily"
 msgstr "Täglich"
 
-#: bubble/items/models.py:55
+#: bubble/items/models.py:79
 msgid "Weekly"
 msgstr "Wöchentlich"
 
-#: bubble/items/models.py:59
+#: bubble/items/models.py:83
+msgid "Per year"
+msgstr "Pro Jahr"
+
+#: bubble/items/models.py:84
+msgid "Per month"
+msgstr "Pro Monat"
+
+#: bubble/items/models.py:88
 #, fuzzy
 #| msgid "Publish"
 msgid "Public"
 msgstr "Veröffentlichen"
 
-#: bubble/items/models.py:60
+#: bubble/items/models.py:89
 msgid "Authenticated"
 msgstr ""
 
-#: bubble/items/models.py:61
+#: bubble/items/models.py:90
 msgid "Specific"
 msgstr ""
 
-#: bubble/items/models.py:62
+#: bubble/items/models.py:91
 #, fuzzy
 #| msgid "Activate"
 msgid "Private"
 msgstr "Aktivieren"
 
-#: bubble/items/models.py:66
+#: bubble/items/models.py:95
 msgid "Sell"
 msgstr ""
 
-#: bubble/items/models.py:67
+#: bubble/items/models.py:96
 msgid "Donate"
 msgstr ""
 
-#: bubble/items/models.py:68
+#: bubble/items/models.py:97
 #, fuzzy
 #| msgid "Rent"
 msgid "Rent"
 msgstr "Vermietet"
 
-#: bubble/items/models.py:69
+#: bubble/items/models.py:98
 msgid "Borrow"
 msgstr "Ausleihen"
 
-#: bubble/items/models.py:70
+#: bubble/items/models.py:99
 msgid "Want to Buy"
 msgstr ""
 
-#: bubble/items/models.py:71
+#: bubble/items/models.py:100
 msgid "Want to Rent"
 msgstr ""
 
-#: bubble/items/models.py:75
+#: bubble/items/models.py:104
 msgid "Books"
 msgstr "Bücher"
 
-#: bubble/items/models.py:76
+#: bubble/items/models.py:105
 msgid "Clothing"
 msgstr "Kleidung"
 
-#: bubble/items/models.py:77
+#: bubble/items/models.py:106
 msgid "Electronics"
 msgstr "Elektronik"
 
-#: bubble/items/models.py:78
+#: bubble/items/models.py:107
 msgid "Furniture"
 msgstr "Möbel"
 
-#: bubble/items/models.py:79
+#: bubble/items/models.py:108
 msgid "Garden"
 msgstr "Garten"
 
-#: bubble/items/models.py:80
+#: bubble/items/models.py:109
 msgid "Kitchen"
 msgstr "Küche"
 
-#: bubble/items/models.py:81
+#: bubble/items/models.py:110
 msgid "Other"
 msgstr "Andere"
 
-#: bubble/items/models.py:82
+#: bubble/items/models.py:111
 msgid "Rooms"
 msgstr "Räume"
 
-#: bubble/items/models.py:83
+#: bubble/items/models.py:112
 msgid "Sports"
 msgstr "Sport"
 
-#: bubble/items/models.py:84
+#: bubble/items/models.py:113
 msgid "Tools"
 msgstr "Werkzeuge"
 
-#: bubble/items/models.py:85
+#: bubble/items/models.py:114
 msgid "Toys"
 msgstr "Spielzeug"
 
-#: bubble/items/models.py:86
+#: bubble/items/models.py:115
 msgid "Vehicles"
 msgstr "Fahrzeuge"
 
-#: bubble/items/models.py:116
+#: bubble/items/models.py:137
+msgid "Name of the place, e.g. 'Sci-Fi shelf' or 'Shared workshop'."
+msgstr ""
+
+#: bubble/items/models.py:144
+msgid ""
+"Optional grouping used to organise locations in the picker, e.g. a library "
+"section or a building area."
+msgstr ""
+
+#: bubble/items/models.py:154
+msgid ""
+"Restrict this location to a single item category. Leave blank to make it "
+"available for items of any category."
+msgstr ""
+
+#: bubble/items/models.py:161
+msgid "Lower numbers are shown first within a section."
+msgstr ""
+
+#: bubble/items/models.py:173
+msgid "A location with this name already exists for this category."
+msgstr ""
+
+#: bubble/items/models.py:245
 #, fuzzy
 #| msgid "Create New Item"
 msgid "Category of the item"
 msgstr "Neuen Artikel erstellen"
 
-#: bubble/items/models.py:123
+#: bubble/items/models.py:252
 msgid "Internal item, not for public display"
 msgstr "Interner Artikel, nicht für öffentliche Anzeige"
 
-#: bubble/items/models.py:127
+#: bubble/items/models.py:256
 msgid "Display your contact information public"
 msgstr "Kontaktinformationen öffentlich anzeigen"
 
-#: bubble/items/models.py:133
+#: bubble/items/models.py:262
 msgid ""
 "How the item is offered: Sell, Donate, Rent, Borrow, Want to Buy, or Want to "
 "Rent."
 msgstr ""
 
-#: bubble/items/models.py:143
+#: bubble/items/models.py:272
 msgid ""
 "Price for sell/rent items (must be > 0). Leave blank for donate/borrow "
-"items. Rental price per hour (when sales type is rent)."
+"items. Rental price per rental_period (when sales type is rent)."
 msgstr ""
 
-#: bubble/items/models.py:155
+#: bubble/items/models.py:284
 msgid ""
-"Only used for formatting, price must always be per hour for rental items"
+"Defines the period the rental price applies to (hourly, daily, weekly). Used "
+"for price calculation and display formatting."
 msgstr ""
 
-#: bubble/items/models.py:160
+#: bubble/items/models.py:290
 msgid "Allow self-service rental without owner approval"
 msgstr "Selbstbedienungsvermietung ohne Zustimmung des Eigentümers erlauben"
 
-#: bubble/items/models.py:164
+#: bubble/items/models.py:294
 msgid "Allow open-ended rentals without a return date"
 msgstr "Unbefristete Vermietungen ohne Rückgabedatum erlauben"
 
-#: bubble/items/models.py:169
+#: bubble/items/models.py:303
+msgid ""
+"Maximum number of hours one person may book this item per period (e.g. 96 "
+"for 4 days). Leave blank for no limit."
+msgstr ""
+"Maximale Anzahl Stunden, die eine Person diesen Artikel pro Zeitraum buchen "
+"darf (z. B. 96 für 4 Tage). Leer lassen für kein Limit."
+
+#: bubble/items/models.py:311
+msgid "Period the booking limit applies to (calendar year or month)."
+msgstr "Zeitraum, für den das Buchungslimit gilt (Kalenderjahr oder -monat)."
+
+#: bubble/items/models.py:317
+msgid ""
+"Bookings made at most this many hours before they start do not count towards "
+"the booking limit. Leave blank to count every booking."
+msgstr ""
+"Buchungen, die höchstens so viele Stunden vor Beginn gemacht werden, zählen "
+"nicht zum Buchungslimit. Leer lassen, um jede Buchung zu zählen."
+
+#: bubble/items/models.py:325
+msgid ""
+"Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave "
+"blank for no minimum."
+msgstr ""
+"Mindestdauer einer Buchung in Stunden (z. B. 24 für ein Gästezimmer). Leer "
+"lassen für keine Mindestdauer."
+
+#: bubble/items/models.py:332
 msgid "Enable payment via internal payment system"
 msgstr "Zahlung über internes Zahlungssystem aktivieren"
 
-#: bubble/items/models.py:178
+#: bubble/items/models.py:341
 #, fuzzy
 #| msgid "Condition"
 msgid "Condition of the item"
 msgstr "Zustand"
 
-#: bubble/items/models.py:190
+#: bubble/items/models.py:353
 msgid "Set to True after the first publish notification has been sent."
 msgstr ""
 
-#: bubble/items/models.py:197
+#: bubble/items/models.py:360
 msgid ""
 "Who can see this item: Public (everyone), Authenticated (logged-in users), "
 "Specific (selected users/groups), or Private (owner and co-owners only)."
 msgstr ""
 
-#: bubble/items/models.py:208
+#: bubble/items/models.py:374
+msgid ""
+"Where the item is currently kept. Leave blank when the item is at the "
+"owner's own place (the default)."
+msgstr ""
+
+#: bubble/items/models.py:383
 msgid ""
 "Category-specific properties stored as JSONB. For books: isbn, language, "
 "year, topic, metadata, authors, genres, publisher, shelf."
 msgstr ""
+
+#: bubble/items/models.py:393
+msgid "Public (federated)"
+msgstr ""
+
+#: bubble/items/models.py:394
+msgid "Local only"
+msgstr ""
+
+#: bubble/items/models.py:398
+msgid ""
+"Controls whether this item is shared via ActivityPub federation. 'Public "
+"(federated)' shares it with allowed peer instances. 'Local only' keeps it on "
+"this instance only."
+msgstr ""
+
+#: bubble/items/models.py:409
+msgid "ActivityPub object URI for this item."
+msgstr ""
+
+#: bubble/items/qr_pdf.py:74
+msgid "Scan to rent"
+msgstr "Scannen zum Ausleihen"
+
+#: bubble/items/qr_pdf.py:85
+msgid "Scan once to rent this item right away."
+msgstr "Einmal scannen, um den Gegenstand sofort auszuleihen."
+
+#: bubble/items/qr_pdf.py:86
+msgid "Scan again when you bring it back to return it."
+msgstr "Bei der Rückgabe erneut scannen."
+
+#: bubble/notifications/api/push_views.py:53
+#: bubble/notifications/api/push_views.py:106
+msgid "Push notifications are not configured on this server."
+msgstr ""
+
+#: bubble/notifications/api/push_views.py:112
+msgid "This account has no push subscriptions."
+msgstr ""
+
+#: bubble/notifications/messages.py:51
+#, fuzzy
+#| msgid "Thd Bubble"
+msgid "Bubble"
+msgstr "Thd Bubble"
+
+#: bubble/notifications/messages.py:51
+msgid "Push notifications are working on this device."
+msgstr ""
+
+#: bubble/notifications/messages.py:54
+#, fuzzy
+#| msgid "Message"
+msgid "New message"
+msgstr "Nachricht"
+
+#: bubble/notifications/messages.py:55
+#, fuzzy, python-format
+#| msgid ""
+#| ":speech_balloon: New message from **%(sender)s** in booking for "
+#| "**%(item_title)s**:\n"
+#| "> %(message)s"
+msgid ""
+"New message from %(sender)s about %(item_title)s:\n"
+"%(message)s"
+msgstr ""
+":speech_balloon: Neue Nachricht von **%(sender)s** in Buchung für "
+"**%(item_title)s**:\n"
+"> %(message)s"
+
+#: bubble/notifications/messages.py:63
+msgid "New booking"
+msgstr ""
+
+#: bubble/notifications/messages.py:64
+#, fuzzy, python-format
+#| msgid "A new booking has been created for your item."
+msgid "A new booking has been created for %(item_title)s."
+msgstr "Eine neue Buchung wurde für Ihren Artikel erstellt."
+
+#: bubble/notifications/messages.py:70
+#, fuzzy
+#| msgid "New Item"
+msgid "New item"
+msgstr "Neuer Artikel"
+
+#: bubble/notifications/messages.py:74
+#, python-format
+msgid "A new item is available: %(name)s"
+msgstr ""
+
+#: bubble/notifications/messages.py:81
+#, fuzzy
+#| msgid "Notification: %(event_type)s"
+msgid "Notification"
+msgstr "Benachrichtigung: %(event_type)s"
+
+#: bubble/notifications/messages.py:81
+#, python-format
+msgid "Notification: %(event_type)s"
+msgstr "Benachrichtigung: %(event_type)s"
 
 #: bubble/notifications/models.py:13
 #, fuzzy
@@ -682,78 +1689,116 @@ msgid "New Message"
 msgstr "Nachricht"
 
 #: bubble/notifications/models.py:14
-#: bubble/notifications/providers/rocketchat.py:133
+msgid "New Booking"
+msgstr ""
+
+#: bubble/notifications/models.py:15
 msgid "New Item"
 msgstr "Neuer Artikel"
 
-#: bubble/notifications/models.py:23
+#: bubble/notifications/models.py:29
 msgid "RocketChat"
 msgstr ""
 
-#: bubble/notifications/models.py:24
+#: bubble/notifications/models.py:30
+#, fuzzy
+#| msgid "Sign In"
+msgid "Signal"
+msgstr "Anmelden"
+
+#: bubble/notifications/models.py:31
+msgid "Matrix"
+msgstr ""
+
+#: bubble/notifications/models.py:32
 #, fuzzy
 #| msgid "Email Sent"
 msgid "Email"
 msgstr "E-Mail gesendet"
 
-#: bubble/notifications/models.py:31
+#: bubble/notifications/models.py:33
+#, fuzzy
+#| msgid "Browse"
+msgid "Browser push"
+msgstr "Stöbern"
+
+#: bubble/notifications/models.py:40 bubble/notifications/models.py:84
 msgid "user"
 msgstr ""
 
-#: bubble/notifications/models.py:36
+#: bubble/notifications/models.py:45
 msgid "provider type"
 msgstr ""
 
-#: bubble/notifications/models.py:41
+#: bubble/notifications/models.py:50
 #, fuzzy
 #| msgid "Item type"
 msgid "event type"
 msgstr "Artikel-Typ"
 
-#: bubble/notifications/models.py:43
+#: bubble/notifications/models.py:52
 msgid "enabled"
 msgstr ""
 
-#: bubble/notifications/models.py:44
+#: bubble/notifications/models.py:53 bubble/notifications/models.py:103
 #, fuzzy
 #| msgid "Created"
 msgid "created at"
 msgstr "Erstellt"
 
-#: bubble/notifications/models.py:48
+#: bubble/notifications/models.py:57
 #, fuzzy
 #| msgid "Notification: %(event_type)s"
 msgid "Notification Preference"
 msgstr "Benachrichtigung: %(event_type)s"
 
-#: bubble/notifications/models.py:49
+#: bubble/notifications/models.py:58
 #, fuzzy
 #| msgid "Notification: %(event_type)s"
 msgid "Notification Preferences"
 msgstr "Benachrichtigung: %(event_type)s"
 
-#: bubble/notifications/providers/rocketchat.py:118
-msgid ""
-":speech_balloon: New message from **%(sender)s** in booking for "
-"**%(item_title)s**:\n"
-"> %(message)s"
+#: bubble/notifications/models.py:89
+msgid "endpoint"
 msgstr ""
-":speech_balloon: Neue Nachricht von **%(sender)s** in Buchung für "
-"**%(item_title)s**:\n"
-"> %(message)s"
 
-#: bubble/notifications/providers/rocketchat.py:125
-#: bubble/notifications/providers/rocketchat.py:130
-msgid "Notification: %(event_type)s"
-msgstr "Benachrichtigung: %(event_type)s"
+#: bubble/notifications/models.py:91
+msgid "client public key"
+msgstr ""
 
-#: bubble/notifications/providers/rocketchat.py:148
-msgid "New item created for %(sales_label)s"
-msgstr "Neuer Artikel erstellt für %(sales_label)s"
+#: bubble/notifications/models.py:93
+msgid "client auth secret"
+msgstr ""
 
-#: bubble/notifications/providers/rocketchat.py:152
-msgid "New item created"
-msgstr "Neuer Artikel erstellt"
+#: bubble/notifications/models.py:98
+msgid "user agent"
+msgstr ""
+
+#: bubble/notifications/models.py:100
+msgid "Reported by the browser at subscribe time, to tell devices apart."
+msgstr ""
+
+#: bubble/notifications/models.py:107
+#, fuzzy
+#| msgid "Created"
+msgid "last used at"
+msgstr "Erstellt"
+
+#: bubble/notifications/models.py:108
+msgid "Last time a notification was accepted by the push service."
+msgstr ""
+
+#: bubble/notifications/models.py:112
+#, fuzzy
+#| msgid "Description"
+msgid "Push Subscription"
+msgstr "Beschreibung"
+
+#: bubble/notifications/models.py:113
+#, fuzzy
+#| msgid "Description"
+msgid "Push Subscriptions"
+msgstr "Beschreibung"
 
 #: bubble/users/admin.py:23
 msgid "Personal info"
@@ -775,10 +1820,6 @@ msgstr "Benutzer"
 msgid "This username has already been taken."
 msgstr "Dieser Benutzername ist bereits vergeben."
 
-#: bubble/users/forms.py:53
-msgid "Name"
-msgstr "Name"
-
 #: bubble/users/forms.py:58
 msgid "E-Mail"
 msgstr "E-Mail"
@@ -791,69 +1832,62 @@ msgstr "Adresse"
 msgid "Telefon"
 msgstr "Telefon"
 
-#: bubble/users/models.py:26
+#: bubble/users/models.py:25
 msgid "Name of User"
 msgstr "Name des Benutzers"
 
-#: bubble/users/models.py:41 config/settings/base.py:54
+#: bubble/users/models.py:33
+msgid ""
+"Allow this user's profile and items to be federated via ActivityPub. "
+"Disabling this removes the user from WebFinger lookup and stops publishing "
+"their items to peer instances."
+msgstr ""
+
+#: bubble/users/models.py:50 config/settings/base.py:70
 msgid "English"
 msgstr "Englisch"
 
-#: bubble/users/models.py:42
+#: bubble/users/models.py:51
 msgid "German"
 msgstr ""
 
-#: bubble/users/models.py:63
+#: bubble/users/models.py:65
+msgid "Matrix ID"
+msgstr ""
+
+#: bubble/users/models.py:66
+msgid "Matrix user ID for notifications, e.g. @alice:matrix.org"
+msgstr ""
+
+#: bubble/users/models.py:78
 msgid "preferred language"
 msgstr ""
 
-#: bubble/users/models.py:64
+#: bubble/users/models.py:79
 msgid "UI language preference for this user."
 msgstr ""
 
-#: config/settings/base.py:53
+#: bubble/users/models.py:86
+msgid ""
+"Include this profile in WebFinger discovery and the Mastodon-compatible "
+"actor endpoint. Requires federation_enabled on the User as well."
+msgstr ""
+
+#: bubble/users/models.py:94
+msgid ""
+"User has dismissed the home-screen prompt to install Bubble as a PWA. Once "
+"set, the prompt is not shown again."
+msgstr ""
+
+#: config/settings/base.py:69
 msgid "Deutsch"
 msgstr "Deutsch"
 
-#: bubble/bookings/quick_rent.py
-msgid "This item cannot be rented via QR code."
-msgstr "Dieser Gegenstand kann nicht per QR-Code ausgeliehen werden."
+#~ msgid "New item created for %(sales_label)s"
+#~ msgstr "Neuer Artikel erstellt für %(sales_label)s"
 
-#: bubble/bookings/quick_rent.py
-msgid "This item is currently not available for rent."
-msgstr "Dieser Gegenstand kann gerade nicht ausgeliehen werden."
-
-#: bubble/bookings/quick_rent.py
-msgid "Item returned via QR code."
-msgstr "Gegenstand per QR-Code zurückgegeben."
-
-#: bubble/bookings/quick_rent.py
-msgid "This item is already reserved by someone else."
-msgstr "Dieser Gegenstand ist bereits von jemand anderem reserviert."
-
-#: bubble/bookings/quick_rent.py
-msgid "Item rented via QR code."
-msgstr "Gegenstand per QR-Code ausgeliehen."
-
-#: bubble/items/api/views.py
-msgid "QR code rental is only available for rental items with self-service (auto-approved) and open-ended rentals enabled."
-msgstr "Ausleihen per QR-Code ist nur für Mietgegenstände mit aktivierter Selbstbedienung (automatische Bestätigung) und offenem Mietende möglich."
-
-#: bubble/items/qr_pdf.py
-msgid "Scan to rent"
-msgstr "Scannen zum Ausleihen"
-
-#: bubble/items/qr_pdf.py
-msgid "Item"
-msgstr "Gegenstand"
-
-#: bubble/items/qr_pdf.py
-msgid "Scan once to rent this item right away."
-msgstr "Einmal scannen, um den Gegenstand sofort auszuleihen."
-
-#: bubble/items/qr_pdf.py
-msgid "Scan again when you bring it back to return it."
-msgstr "Bei der Rückgabe erneut scannen."
+#~ msgid "New item created"
+#~ msgstr "Neuer Artikel erstellt"
 
 #~ msgid "Author"
 #~ msgstr "Autor"
@@ -913,9 +1947,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ "Sie können nicht sowohl Verkaufspreis als auch Mietpreis festlegen. "
 #~ "Wählen Sie eines von beiden."
 
-#~ msgid "Processing"
-#~ msgstr "Verarbeitung"
-
 #~ msgid "Price per hour for rental items"
 #~ msgstr "Preis pro Stunde für Mietartikel"
 
@@ -935,9 +1966,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~| msgid "Name of User"
 #~ msgid "Name of the room"
 #~ msgstr "Name des Benutzers"
-
-#~ msgid "Description"
-#~ msgstr "Beschreibung"
 
 #~ msgid "Detailed description of the room"
 #~ msgstr "Detaillierte Beschreibung des Raums"
@@ -1053,9 +2081,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Username"
 #~ msgstr "Benutzername"
-
-#~ msgid "Your username"
-#~ msgstr "Ihr Benutzername"
 
 #~ msgid "Password"
 #~ msgstr "Passwort"
@@ -1220,9 +2245,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "Search and select a category..."
 #~ msgstr "Kategorie suchen und auswählen..."
 
-#~ msgid "Category"
-#~ msgstr "Kategorie"
-
 #~ msgid "Describe your item..."
 #~ msgstr "Beschreiben Sie Ihren Artikel..."
 
@@ -1231,9 +2253,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Type"
 #~ msgstr "Typ"
-
-#~ msgid "Price"
-#~ msgstr "Preis"
 
 #~ msgid "Show contact"
 #~ msgstr "Kontakt anzeigen"
@@ -1267,9 +2286,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "All subcategories"
 #~ msgstr "Alle Unterkategorien"
 
-#~ msgid "All types"
-#~ msgstr "Alle Typen"
-
 #~ msgid "Newest first"
 #~ msgstr "Neueste zuerst"
 
@@ -1297,9 +2313,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "Select one or more images for your item"
 #~ msgstr "Wählen Sie ein oder mehrere Bilder für Ihren Artikel"
 
-#~ msgid "Failed"
-#~ msgstr "Fehlgeschlagen"
-
 #~ msgid "Unique identifier for the item"
 #~ msgstr "Eindeutige Kennung für den Artikel"
 
@@ -1308,10 +2321,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Item deleted successfully!"
 #~ msgstr "Artikel erfolgreich gelöscht!"
-
-#, python-format
-#~ msgid "Item '%(name)s' has been activated."
-#~ msgstr "Artikel '%(name)s' wurde aktiviert."
 
 #, python-format
 #~ msgid "Item '%(name)s' has been deactivated."
@@ -1346,11 +2355,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "Edit item"
 #~ msgstr "Artikel bearbeiten"
 
-#, fuzzy
-#~| msgid "Create Item"
-#~ msgid "Create item"
-#~ msgstr "Artikel erstellen"
-
 #~ msgid "Breadcrumb"
 #~ msgstr "Breadcrumb"
 
@@ -1364,9 +2368,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~| msgid "Created"
 #~ msgid "Create"
 #~ msgstr "Erstellt"
-
-#~ msgid "Delete Item"
-#~ msgstr "Artikel löschen"
 
 #~ msgid "Warning:"
 #~ msgstr "Warnung:"
@@ -1446,9 +2447,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "Maximum"
 #~ msgstr "Maximal"
 
-#~ msgid "Remove image"
-#~ msgstr "Bild entfernen"
-
 #, fuzzy
 #~| msgid "View all favorites"
 #~ msgid "View full size"
@@ -1468,9 +2466,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Free"
 #~ msgstr "Kostenlos"
-
-#~ msgid "Condition:"
-#~ msgstr "Zustand:"
 
 #~ msgid "Created:"
 #~ msgstr "Erstellt:"
@@ -1500,9 +2495,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Loading..."
 #~ msgstr "Lädt..."
-
-#~ msgid "AI Processing in Progress"
-#~ msgstr "KI-Verarbeitung läuft"
 
 #~ msgid ""
 #~ "We're analyzing your images to suggest a title and description. This will "
@@ -1554,9 +2546,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "OK"
 #~ msgstr "OK"
 
-#~ msgid "Error"
-#~ msgstr "Fehler"
-
 #~ msgid "Cancel AI Processing"
 #~ msgstr "KI-Verarbeitung abbrechen"
 
@@ -1593,9 +2582,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ "Beim Starten der KI-Verarbeitung ist ein Fehler aufgetreten. Bitte "
 #~ "versuchen Sie es erneut."
 
-#~ msgid "images allowed."
-#~ msgstr "Bilder erlaubt."
-
 #~ msgid "Delete Image"
 #~ msgstr "Bild löschen"
 
@@ -1616,9 +2602,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Active Filters"
 #~ msgstr "Aktive Filter"
-
-#~ msgid "Search"
-#~ msgstr "Suchen"
 
 #~ msgid "Search items..."
 #~ msgstr "Artikel suchen..."
@@ -1646,9 +2629,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Add the first item"
 #~ msgstr "Den ersten Artikel hinzufügen"
-
-#~ msgid "Active Items"
-#~ msgstr "Aktive Artikel"
 
 #~ msgid "Inactive Items"
 #~ msgstr "Inaktive Artikel"
@@ -1691,9 +2671,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgid "Back"
 #~ msgstr "Zurück"
 
-#~ msgid "Thd Bubble"
-#~ msgstr "Thd Bubble"
-
 #~ msgid "Browse and share physical items in our community"
 #~ msgstr "Stöbern und teilen Sie physische Dinge in unserer Gemeinschaft"
 
@@ -1728,12 +2705,6 @@ msgstr "Bei der Rückgabe erneut scannen."
 #~ msgstr ""
 #~ "Erstellen Sie ein Konto, um mit dem Teilen von Sachen und dem Kontakt zu "
 #~ "Nachbarn zu beginnen"
-
-#~ msgid "Your active items"
-#~ msgstr "Ihre aktiven Artikel"
-
-#~ msgid "Browse"
-#~ msgstr "Stöbern"
 
 #~ msgid "Discover community items"
 #~ msgstr "Gemeinschaftsartikel entdecken"
@@ -1783,178 +2754,3 @@ msgstr "Bei der Rückgabe erneut scannen."
 
 #~ msgid "Add"
 #~ msgstr "Hinzufügen"
-
-#: bubble/bookings/api/views.py:225
-#, python-brace-format
-msgid ""
-"(part {index} of {count}: the booking crosses into a new booking-limit period"
-" and was split)"
-msgstr ""
-"(Teil {index} von {count}: Die Buchung reicht in einen neuen Zeitraum des "
-"Buchungslimits und wurde aufgeteilt)"
-
-#: bubble/bookings/api/views.py:294
-#| msgid "Unknown error"
-msgid "Unknown item."
-msgstr "Unbekannter Artikel."
-
-#: bubble/bookings/api/views.py:301
-#| msgid "Invalid status change."
-msgid "Invalid date/time."
-msgstr "Ungültiges Datum/Uhrzeit."
-
-#: bubble/bookings/limits.py:159
-msgid "per month"
-msgstr "pro Monat"
-
-#: bubble/bookings/limits.py:160
-msgid "per year"
-msgstr "pro Jahr"
-
-#: bubble/bookings/limits.py:189
-#, python-format
-msgid "%(n)d day"
-msgid_plural "%(n)d days"
-msgstr[0] "%(n)d Tag"
-msgstr[1] "%(n)d Tage"
-
-#: bubble/bookings/limits.py:191
-#, python-format
-msgid "%(n)d hour"
-msgid_plural "%(n)d hours"
-msgstr[0] "%(n)d Stunde"
-msgstr[1] "%(n)d Stunden"
-
-#: bubble/bookings/limits.py:292
-#, python-format
-msgid "Bookings for this item must last at least %(duration)s."
-msgstr "Buchungen für diesen Artikel müssen mindestens %(duration)s dauern."
-
-#: bubble/bookings/limits.py:331
-msgid "This item has a booking limit, so every booking needs an end time."
-msgstr ""
-"Dieser Artikel hat ein Buchungslimit, daher braucht jede Buchung ein Ende."
-
-#: bubble/bookings/limits.py:344
-msgid ""
-"This booking crosses into a new booking-limit period. Please make a separate "
-"booking for each period."
-msgstr ""
-"Diese Buchung reicht in einen neuen Zeitraum des Buchungslimits. Bitte mache "
-"für jeden Zeitraum eine eigene Buchung."
-
-#: bubble/bookings/limits.py:370
-#, python-format
-msgid ""
-"This request goes beyond the booking limit of %(limit)s %(per)s "
-"(%(remaining)s left in %(period)s) and needs the owner's approval. If "
-"approved, the booker's balance for %(period)s becomes %(after)s."
-msgstr ""
-"Diese Anfrage überschreitet das Buchungslimit (%(limit)s %(per)s, in "
-"%(period)s noch %(remaining)s übrig) und muss vom Eigentümer genehmigt "
-"werden. Wird sie genehmigt, beträgt das Guthaben der buchenden Person für "
-"%(period)s dann %(after)s."
-
-#: bubble/bookings/models.py:114
-#| msgid "Book authors"
-msgid "Booked for"
-msgstr "Gebucht für"
-
-#: bubble/bookings/models.py:116
-msgid ""
-"Optional note on who will actually use the item, e.g. when booking on behalf "
-"of someone else."
-msgstr ""
-"Optionaler Hinweis, wer den Artikel tatsächlich nutzt, z. B. wenn für jemand "
-"anderen gebucht wird."
-
-#: bubble/bookings/models.py:122
-msgid "Counts toward booking limit"
-msgstr "Zählt zum Buchungslimit"
-
-#: bubble/bookings/models.py:124
-msgid ""
-"False when the booking was made at short notice and is therefore exempt from "
-"the item's booking limit."
-msgstr ""
-"Falsch, wenn die Buchung kurzfristig gemacht wurde und daher nicht zum "
-"Buchungslimit des Artikels zählt."
-
-#: bubble/bookings/models.py:130
-msgid "Exceeds booking limit"
-msgstr "Überschreitet Buchungslimit"
-
-#: bubble/bookings/models.py:132
-msgid ""
-"The booking goes beyond the booker's booking limit. It is never auto-"
-"confirmed; an owner or co-owner can still approve it, which leaves the booker"
-" with a negative balance."
-msgstr ""
-"Die Buchung überschreitet das Buchungslimit der buchenden Person. Sie wird "
-"nie automatisch bestätigt; ein Eigentümer oder Miteigentümer kann sie "
-"trotzdem genehmigen, wodurch das Guthaben der buchenden Person negativ wird."
-
-#: bubble/bookings/models.py:143
-msgid "Split from"
-msgstr "Aufgeteilt aus"
-
-#: bubble/bookings/models.py:145
-msgid ""
-"Set on the later parts of a booking that was split because it crossed into a "
-"new booking-limit period."
-msgstr ""
-"Gesetzt bei den späteren Teilen einer Buchung, die aufgeteilt wurde, weil sie"
-" in einen neuen Zeitraum des Buchungslimits reichte."
-
-#: bubble/core/templates/admin/autocomplete_list_filter.html:3
-#, python-format
-msgid " By %(filter_title)s "
-msgstr " Nach %(filter_title)s "
-
-#: bubble/items/admin.py:75
-msgid "Booking Rules"
-msgstr "Buchungsregeln"
-
-#: bubble/items/api/serializers.py:244
-msgid ""
-"A booking limit cannot be combined with open-ended rentals. Turn off open-"
-"ended rentals first."
-msgstr ""
-"Ein Buchungslimit kann nicht mit offenen Mieten kombiniert werden. Schalte "
-"offene Mieten zuerst aus."
-
-#: bubble/items/models.py:83
-msgid "Per year"
-msgstr "Pro Jahr"
-
-#: bubble/items/models.py:84
-msgid "Per month"
-msgstr "Pro Monat"
-
-#: bubble/items/models.py:303
-msgid ""
-"Maximum number of hours one person may book this item per period (e.g. 96 for"
-" 4 days). Leave blank for no limit."
-msgstr ""
-"Maximale Anzahl Stunden, die eine Person diesen Artikel pro Zeitraum buchen "
-"darf (z. B. 96 für 4 Tage). Leer lassen für kein Limit."
-
-#: bubble/items/models.py:311
-msgid "Period the booking limit applies to (calendar year or month)."
-msgstr "Zeitraum, für den das Buchungslimit gilt (Kalenderjahr oder -monat)."
-
-#: bubble/items/models.py:317
-msgid ""
-"Bookings made at most this many hours before they start do not count towards "
-"the booking limit. Leave blank to count every booking."
-msgstr ""
-"Buchungen, die höchstens so viele Stunden vor Beginn gemacht werden, zählen "
-"nicht zum Buchungslimit. Leer lassen, um jede Buchung zu zählen."
-
-#: bubble/items/models.py:325
-msgid ""
-"Minimum duration of a booking in hours (e.g. 24 for a guest room). Leave "
-"blank for no minimum."
-msgstr ""
-"Mindestdauer einer Buchung in Stunden (z. B. 24 für ein Gästezimmer). Leer "
-"lassen für keine Mindestdauer."
