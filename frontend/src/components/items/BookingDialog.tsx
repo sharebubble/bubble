@@ -312,6 +312,8 @@ export const BookingDialog = ({
                 })()}
               <NumberInput
                 id="offer"
+                min={0}
+                allowNegative={false}
                 step={0.01}
                 placeholder={t('booking.enterYourOffer')}
                 value={offerPrice}

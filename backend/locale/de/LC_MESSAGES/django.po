@@ -61,6 +61,9 @@ msgstr "Ein Angebot kann nur setzen, wer nicht Eigentümer ist."
 msgid "You cannot set a counter-offer on your own booking."
 msgstr "Für die eigene Buchung kann kein Gegenangebot gesetzt werden."
 
+msgid "The price cannot be negative."
+msgstr "Der Preis darf nicht negativ sein."
+
 #: bubble/bookings/api/views.py:65
 msgid ""
 "This item is already rented out or has an open rental for the requested "

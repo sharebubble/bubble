@@ -50,6 +50,8 @@ const BookingCounterOfferDialog = ({ booking }: Props) => {
 
             <NumberInput
               label={t('requests.counterOffer')}
+              min={0}
+              allowNegative={false}
               step={0.01}
               decimalScale={2}
               value={value ?? ''}

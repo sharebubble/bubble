@@ -910,6 +910,54 @@ class BookingAutoConfirmPriceCheckTestCase(APITestCase):
         assert booking.status == BookingStatus.CONFIRMED
         assert str(booking.offer.amount) == "999.99"
 
+    def test_negative_offer_is_rejected(self):
+        """A negative offer is invalid and must not create a booking."""
+        self.client.force_authenticate(user=self.booking_user)
+
+        response = self.client.post(
+            "/api/bookings/",
+            {"item": str(self.item.id), "offer": "-0.01", "time_to": self.time_to},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "offer" in response.data
+        assert not Booking.objects.filter(item=self.item).exists()
+
+    def test_zero_offer_is_allowed(self):
+        """An offer of 0 is valid (e.g. asking to borrow for free)."""
+        self.client.force_authenticate(user=self.booking_user)
+
+        response = self.client.post(
+            "/api/bookings/",
+            {"item": str(self.item.id), "offer": "0.00", "time_to": self.time_to},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_201_CREATED
+        assert response.data["status"] == BookingStatus.PENDING
+
+    def test_negative_counter_offer_is_rejected(self):
+        """The item owner cannot counter with a negative price either."""
+        booking = Booking.objects.create(
+            item=self.item,
+            user=self.booking_user,
+            time_to=self.time_to,
+            status=BookingStatus.PENDING,
+        )
+        self.client.force_authenticate(user=self.item_owner)
+
+        response = self.client.patch(
+            f"/api/bookings/{booking.id}/",
+            {"counter_offer": "-5.00"},
+            format="json",
+        )
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "counter_offer" in response.data
+        booking.refresh_from_db()
+        assert booking.counter_offer is None
+
     def test_open_end_rental_with_offer_auto_confirms(self):
         """
         An open-ended self-service rental has no time_to, so rental_price is
