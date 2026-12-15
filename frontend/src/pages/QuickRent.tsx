@@ -1,13 +1,18 @@
 import { useLanguage } from '@/contexts/LanguageContext';
 import { getQuickRentErrorMessage, useQuickRent } from '@/hooks/useQuickRent';
+import { useRedirectCountdown } from '@/hooks/useRedirectCountdown';
 import type { QuickRent as QuickRentOutcome } from '@/services/django';
-import { Alert, Button, Card, Loader, Text, ThemeIcon, Title } from '@mantine/core';
+import { Alert, Button, Card, Loader, Progress, Text, ThemeIcon, Title } from '@mantine/core';
 import { format } from 'date-fns';
 import { CircleAlert, CircleCheck, Clock, Undo2 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 
-type QuickRentState = { quickRentOutcome?: QuickRentOutcome } | null;
+type QuickRentState = { quickRentOutcome?: QuickRentOutcome; scannedAt?: number } | null;
+
+// After a scan the page leaves for the start page, so that reopening the app
+// (which reloads the last URL) never scans — and toggles the rental — again.
+const REDIRECT_AFTER_MS = 10_000;
 
 const formatDateTime = (value?: string | null) =>
   value ? format(new Date(value), 'dd.MM.yyyy HH:mm') : '';
@@ -27,15 +32,24 @@ const QuickRent = () => {
 
   // The outcome is kept in the history entry, so reloading the confirmation
   // page shows it again instead of scanning (and toggling) a second time.
-  const storedOutcome = (location.state as QuickRentState)?.quickRentOutcome;
+  const state = location.state as QuickRentState;
+  const storedOutcome = state?.quickRentOutcome;
   const outcome = storedOutcome ?? quickRent.data;
+  const secondsLeft = useRedirectCountdown(
+    storedOutcome ? (state?.scannedAt ?? 0) : undefined,
+    REDIRECT_AFTER_MS,
+    '/',
+  );
 
   useEffect(() => {
     if (!itemUuid || storedOutcome || requested.current) return;
     requested.current = true;
     quickRent.mutate(itemUuid, {
       onSuccess: data =>
-        navigate(location.pathname, { replace: true, state: { quickRentOutcome: data } }),
+        navigate(location.pathname, {
+          replace: true,
+          state: { quickRentOutcome: data, scannedAt: Date.now() },
+        }),
     });
   }, [itemUuid, storedOutcome, quickRent, navigate, location.pathname]);
 
@@ -129,6 +143,18 @@ const QuickRent = () => {
                   {t('quickRent.viewBooking')}
                 </Button>
               )}
+            </div>
+          )}
+          {secondsLeft !== null && (
+            <div className="flex w-full flex-col gap-1 pt-2">
+              <Text size="sm" c="dimmed">
+                {t('quickRent.redirectCountdown', { seconds: secondsLeft })}
+              </Text>
+              <Progress
+                value={(secondsLeft / (REDIRECT_AFTER_MS / 1000)) * 100}
+                size="xs"
+                transitionDuration={250}
+              />
             </div>
           )}
         </div>

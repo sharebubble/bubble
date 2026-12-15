@@ -10,6 +10,12 @@ from bubble.items.models import BookingQuotaPeriod, Item, SalesType
 from bubble.users.api.serializers import UserSerializer
 
 
+def _validate_non_negative(value):
+    """Reject negative prices: an offer of 0 means "free", below that is invalid."""
+    if value is not None and value.amount < 0:
+        raise serializers.ValidationError(_("The price cannot be negative."))
+
+
 class RemoteActorMinimalSerializer(serializers.Serializer):
     """Read-only minimal representation of a federated RemoteActor."""
 
@@ -297,6 +303,7 @@ class BookingSerializer(serializers.ModelSerializer):
             msg = _("You cannot set an offer if you're not the owner.")
             raise serializers.ValidationError(msg)
 
+        _validate_non_negative(value)
         return value
 
     def validate_counter_offer(self, value):
@@ -307,6 +314,7 @@ class BookingSerializer(serializers.ModelSerializer):
             msg = _("You cannot set a counter-offer on your own booking.")
             raise serializers.ValidationError(msg)
 
+        _validate_non_negative(value)
         return value
 
 
