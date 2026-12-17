@@ -5,7 +5,7 @@ description = "Treibhaus donaufeld sharing platform"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic>=2.20.0",
+    "anthropic>=2.21.0",
     "argon2-cffi",
     "channels-redis",
     "channels[daphne]",
