@@ -5,7 +5,7 @@ description = "Treibhaus donaufeld sharing platform"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic>=2.20.0",
+    "anthropic>=2.21.0",
     "argon2-cffi",
     "channels-redis",
     "channels[daphne]",
@@ -30,7 +30,7 @@ dependencies = [
     "drf-orjson-renderer>=1.8.0",
     "drf-spectacular",
     "fido2",
-    "google-genai>=3.9.0",
+    "google-genai>=3.10.0",
     "gunicorn",
     "hiredis",
     "httpx>=0.29.0",
