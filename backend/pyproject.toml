@@ -5,7 +5,7 @@ description = "Treibhaus donaufeld sharing platform"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "anthropic>=2.20.0",
+    "anthropic>=2.25.0",
     "argon2-cffi",
     "channels-redis",
     "channels[daphne]",
@@ -17,7 +17,7 @@ dependencies = [
     "django-cors-headers",
     "django-environ",
     "django-filter>=26.2",
-    "django-guardian>=3.5.3",
+    "django-guardian>=3.5.4",
     "django-imagekit>=6.1.1",
     "django-model-utils",
     "django-money>=3.6.2",
@@ -27,10 +27,10 @@ dependencies = [
     "huey>=3.5.5",
     "django-storages[boto3]>=1.14.6",
     "djangorestframework",
-    "drf-orjson-renderer>=1.8.0",
+    "drf-orjson-renderer>=2.0.0",
     "drf-spectacular",
     "fido2",
-    "google-genai>=3.9.0",
+    "google-genai>=3.12.0",
     "gunicorn",
     "hiredis",
     "httpx>=0.29.0",
