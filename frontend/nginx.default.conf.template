@@ -73,6 +73,20 @@ server {
         default_type application/manifest+json;
     }
 
+    # Digital Asset Links: proves to Android that the APK signed with this key may
+    # show this site full screen (docs/android-app.md). Without a fingerprint it
+    # has to be a 404 — `location /` would answer with index.html and a 200.
+    location = /.well-known/assetlinks.json {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache, max-age=0, must-revalidate";
+        default_type application/json;
+        set $android_cert "${ANDROID_CERT_SHA256}";
+        if ($android_cert = "") {
+            return 404;
+        }
+        return 200 '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"${ANDROID_PACKAGE_NAME}","sha256_cert_fingerprints":["${ANDROID_CERT_SHA256}"]}}]';
+    }
+
     # App icons carry no content hash, so the immutable rule below would pin a
     # replaced logo or maskable icon on installed devices for a year. Must stay
     # ahead of that rule: regex locations are matched in order.
@@ -113,7 +127,8 @@ server {
         add_header Expires "0";
         return 200 'window._env_ = {
   VITE_SENTRY_DSN: "${VITE_SENTRY_DSN}",
-  VITE_SENTRY_ENVIRONMENT: "${VITE_SENTRY_ENVIRONMENT}"
+  VITE_SENTRY_ENVIRONMENT: "${VITE_SENTRY_ENVIRONMENT}",
+  ANDROID_APK_URL: "${ANDROID_APK_URL}"
 };';
     }
 

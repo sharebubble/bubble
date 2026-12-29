@@ -21,6 +21,14 @@ pieces fit together, and which trade-offs were made deliberately.
 | `backend/bubble/notifications/api/push_views.py`             | subscribe / unsubscribe / status / test endpoints.                            |
 | `frontend/src/lib/push.ts`                                   | Permission, subscribe, and revoking on sign-out.                              |
 
+## Install hint
+
+`PwaInstallBanner` on the home page and the "Install app" entry in the mobile
+account hub both use `useInstallHint`. Chromium hands over an install prompt, so
+there it is a button. iOS and Firefox only install from their own menus, so there
+it is instructions. Android visitors also get an APK link when `ANDROID_APK_URL`
+is set; see [android-app.md](android-app.md).
+
 ## Why the worker is generated, not hand-written
 
 The precache list has to name the files the build actually produced, and those

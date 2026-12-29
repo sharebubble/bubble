@@ -41,6 +41,12 @@ spec:
               value: {{ .Values.frontend.env.VITE_SENTRY_DSN | default "" | quote }}
             - name: VITE_SENTRY_ENVIRONMENT
               value: {{ .Values.frontend.env.VITE_SENTRY_ENVIRONMENT | default "" | quote }}
+            - name: ANDROID_PACKAGE_NAME
+              value: {{ .Values.frontend.android.packageName | quote }}
+            - name: ANDROID_CERT_SHA256
+              value: {{ .Values.frontend.android.certSha256 | default "" | quote }}
+            - name: ANDROID_APK_URL
+              value: {{ .Values.frontend.android.apkUrl | default "" | quote }}
           livenessProbe:
             httpGet:
               path: /healthz

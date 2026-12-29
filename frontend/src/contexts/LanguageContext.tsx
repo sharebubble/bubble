@@ -48,6 +48,11 @@ const translations = {
     'pwa.installBannerDismiss': 'Dismiss install prompt',
     'pwa.installManualInstructions':
       'Open your browser menu and choose "Add to Home Screen" or "Install app".',
+    'pwa.installIosInstructions':
+      'Tap the Share button in your browser, then choose "Add to Home Screen".',
+    'pwa.downloadApk': 'Download APK',
+    'pwa.downloadApkHint':
+      'Android may ask you to allow installing apps from your browser when you open the APK.',
     'pwa.updateTitle': 'Update available',
     'pwa.updateMessage': 'A newer version of Bubble is ready.',
     'pwa.updateAction': 'Reload now',
@@ -901,6 +906,11 @@ const translations = {
     'pwa.installBannerDismiss': 'Installationshinweis schließen',
     'pwa.installManualInstructions':
       'Öffne dein Browsermenü und wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“.',
+    'pwa.installIosInstructions':
+      'Tippe in deinem Browser auf „Teilen“ und wähle dann „Zum Home-Bildschirm“.',
+    'pwa.downloadApk': 'APK herunterladen',
+    'pwa.downloadApkHint':
+      'Beim Öffnen der APK fragt Android eventuell, ob dein Browser Apps installieren darf.',
     'pwa.updateTitle': 'Update verfügbar',
     'pwa.updateMessage': 'Eine neuere Version von Bubble ist bereit.',
     'pwa.updateAction': 'Jetzt neu laden',

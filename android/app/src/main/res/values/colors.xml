@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Keep in sync with frontend/public/manifest.json. -->
+<resources>
+    <color name="theme">#166534</color>
+    <color name="background">#fef7ed</color>
+    <color name="icon_background">#ffffff</color>
+</resources>

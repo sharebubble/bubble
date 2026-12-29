@@ -24,6 +24,16 @@ spec:
     - host: {{ $host | quote }}
       http:
         paths:
+          {{- if $.Values.frontend.android.certSha256 }}
+          # Stays on the frontend even when /.well-known goes to the backend.
+          - path: /.well-known/assetlinks.json
+            pathType: Exact
+            backend:
+              service:
+                name: {{ include "bubble.frontend.fullname" $ }}
+                port:
+                  number: {{ $.Values.frontend.service.port }}
+          {{- end }}
           {{- if $.Values.backend.enabled }}
           {{- range $.Values.frontend.ingress.backendPrefixes }}
           - path: {{ . }}

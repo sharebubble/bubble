@@ -18,6 +18,7 @@ if (localStorage.getItem('bubble-theme') === 'system') {
 declare global {
   interface Window {
     _env_?: {
+      ANDROID_APK_URL?: string;
       VITE_API_URL?: string;
       VITE_SENTRY_DSN?: string;
     };

@@ -28,6 +28,19 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
+  # Called from here because a release created with GITHUB_TOKEN does not trigger
+  # other workflows.
+  android-apk:
+    name: Android APK
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/android.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    secrets: inherit
+
   bump-helm-chart:
     name: Bump Helm chart version for release
     needs: release-please

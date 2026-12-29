@@ -127,6 +127,15 @@ frontend:
     VITE_SENTRY_DSN: ""
     VITE_SENTRY_ENVIRONMENT: ""
 
+  # Android app (docs/android-app.md). Everything stays off while these are empty.
+  android:
+    packageName: org.sharebubble.app
+    # SHA-256 fingerprint of the APK signing certificate (AA:BB:...). Enables
+    # /.well-known/assetlinks.json.
+    certSha256: ""
+    # Download link offered to Android visitors.
+    apkUrl: ""
+
 # ============================================================================
 # Backend Configuration
 # ============================================================================

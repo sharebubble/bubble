@@ -82,4 +82,16 @@ test.describe('@smoke pwa installability', () => {
     const response = await request.get('/offline.html');
     expect(response.status(), '/offline.html is reachable').toBe(200);
   });
+
+  test('asset links are JSON or absent, never the app shell', async ({ request }) => {
+    // 404 until the deployment sets ANDROID_CERT_SHA256 (docs/android-app.md).
+    const response = await request.get('/.well-known/assetlinks.json');
+    if (response.status() === 404) return;
+
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/json');
+    const [statement] = await response.json();
+    expect(statement.target.namespace).toBe('android_app');
+    expect(statement.target.sha256_cert_fingerprints[0]).toMatch(/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
+  });
 });
