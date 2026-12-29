@@ -60,6 +60,9 @@ Only **one** of `frontend.ingress` or `frontend.gateway` + `frontend.httpRoute` 
 | `frontend.image.tag` | Frontend image tag | `latest` |
 | `frontend.env.VITE_SENTRY_DSN` | Sentry DSN passed to the frontend | `""` |
 | `frontend.env.VITE_SENTRY_ENVIRONMENT` | Sentry environment tag | `""` |
+| `frontend.android.packageName` | Package name of the Android app | `org.sharebubble.app` |
+| `frontend.android.certSha256` | SHA-256 fingerprint of the APK signing certificate; enables `/.well-known/assetlinks.json` | `""` |
+| `frontend.android.apkUrl` | APK download link offered to Android visitors | `""` |
 
 ---
 

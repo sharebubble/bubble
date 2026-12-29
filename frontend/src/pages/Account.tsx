@@ -1,7 +1,7 @@
 import { useLanguage, type TranslationKey } from '@/contexts/LanguageContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useAuth } from '@/hooks/useAuth';
-import { useInstallPrompt } from '@/hooks/useInstallPrompt';
+import { useInstallHint } from '@/hooks/useInstallHint';
 import { useProfile } from '@/hooks/useProfile';
 import { FAVORITES_PATH } from '@/lib/routes';
 import {
@@ -26,6 +26,7 @@ import {
   Library,
   LogOut,
   Settings,
+  Smartphone,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Fragment } from 'react';
@@ -52,7 +53,7 @@ const Account = () => {
   const { t } = useLanguage();
   const { user, signOut } = useAuth();
   const { data: profile } = useProfile();
-  const { installed, canInstall, promptInstall } = useInstallPrompt();
+  const { installed, canInstall, promptInstall, instructionsKey, apkUrl } = useInstallHint();
   const isMobile = useIsMobile();
   const navigate = useNavigate();
 
@@ -72,7 +73,7 @@ const Account = () => {
       return;
     }
     notifications.show({
-      message: t('pwa.installManualInstructions'),
+      message: t(instructionsKey),
       color: 'blue',
       autoClose: 8000,
     });
@@ -129,6 +130,18 @@ const Account = () => {
                 leftSection={<Download size={20} aria-hidden="true" />}
                 rightSection={<ChevronRight size={16} aria-hidden="true" />}
               />
+              {apkUrl && (
+                <>
+                  <Divider />
+                  <NavLink
+                    label={t('pwa.downloadApk')}
+                    description={t('pwa.downloadApkHint')}
+                    href={apkUrl}
+                    leftSection={<Smartphone size={20} aria-hidden="true" />}
+                    rightSection={<ChevronRight size={16} aria-hidden="true" />}
+                  />
+                </>
+              )}
             </>
           )}
         </Card>

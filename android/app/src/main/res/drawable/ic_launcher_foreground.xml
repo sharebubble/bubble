@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launchers show the middle 72dp of a 108dp layer; the inset fits the web's
+     maskable icon into exactly that window. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/icon_maskable"
+    android:inset="16.67%" />
